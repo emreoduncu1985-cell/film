@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Akşam Film Seçici" />
+  <meta name="theme-color" content="#121110" />
+  <title>Akşam Film Seçici — Netflix & HBO Max TR</title>
+  <style>
+    /* Sıcak Taş & Kehribar (Warm Stone & Amber) Tasarım Sistemi */
+    :root {
+      --bg: #121110;
+      --surface: #1c1a17;
+      --surface-elevated: #25221e;
+      --border: #2e2a24;
+      --text: #eae3d5;
+      --muted: #988e7e;
+      --amber: #d99b38;
+      --amber-soft: rgba(217, 155, 56, 0.14);
+      --amber-border: rgba(217, 155, 56, 0.35);
+      --sage: #6b8e78;
+      --sage-soft: rgba(107, 142, 120, 0.16);
+      --sage-border: rgba(107, 142, 120, 0.45);
+      --netflix: #e50914;
+      --netflix-soft: rgba(229, 9, 20, 0.16);
+      --netflix-border: rgba(229, 9, 20, 0.4);
+      --hbo: #8b5cf6;
+      --hbo-soft: rgba(139, 92, 246, 0.16);
+      --hbo-border: rgba(139, 92, 246, 0.4);
+      --danger: #b85d43;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: env(safe-area-inset-top, 18px) 16px env(safe-area-inset-bottom, 24px);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    /* Üst Başlık */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--amber);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 1.06rem;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      color: var(--text);
+    }
+
+    .brand-text p {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .imdb-rule-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--amber);
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Sekmeler */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 5px;
+      border-radius: var(--radius-md);
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 9px 6px;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--surface-elevated);
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Filtre Hapları */
+    .filter-block {
+      margin-bottom: 14px;
+    }
+
+    .filter-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.71rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      margin-bottom: 7px;
+    }
+
+    .pill-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .pill-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+
+    .pill:hover {
+      border-color: var(--amber-border);
+      color: var(--text);
+    }
+
+    .pill.active {
+      background: var(--amber-soft);
+      border-color: var(--amber-border);
+      color: var(--amber);
+    }
+
+    /* Ana Seçim Kartı */
+    .spotlight-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+    }
+
+    .queue-status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.74rem;
+      color: var(--muted);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .queue-status-bar strong {
+      color: var(--text);
+    }
+
+    .idle-box {
+      text-align: center;
+      padding: 26px 12px;
+    }
+
+    .idle-box h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    .idle-box p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      max-width: 380px;
+      margin: 0 auto 20px;
+    }
+
+    /* Önerilen Film Detay Kartı */
+    .movie-hero {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-bottom: 16px;
+      animation: fadeSlide 0.25s ease;
+    }
+
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .badges-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .platform-badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.3px;
+    }
+
+    .platform-badge.netflix {
+      background: var(--netflix-soft);
+      color: #ff5c66;
+      border: 1px solid var(--netflix-border);
+    }
+
+    .platform-badge.hbo {
+      background: var(--hbo-soft);
+      color: #b794f4;
+      border: 1px solid var(--hbo-border);
+    }
+
+    .imdb-badge {
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--amber-soft);
+      color: var(--amber);
+      border: 1px solid var(--amber-border);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .genre-badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .movie-title {
+      font-size: 1.28rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.25;
+      margin-bottom: 4px;
+    }
+
+    .movie-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .movie-pitch {
+      font-size: 0.9rem;
+      color: var(--text);
+      line-height: 1.55;
+      opacity: 0.94;
+    }
+
+    /* Butonlar */
+    .primary-cta {
+      width: 100%;
+      background: var(--amber);
+      color: #121110;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 15px 16px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.14s ease, filter 0.15s ease;
+    }
+
+    .primary-cta:active {
+      transform: scale(0.98);
+    }
+
+    .primary-cta:hover {
+      filter: brightness(1.06);
+    }
+
+    .secondary-actions {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn-watched {
+      background: var(--sage-soft);
+      border: 1px solid var(--sage-border);
+      color: var(--sage);
+      border-radius: var(--radius-md);
+      padding: 12px 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-watched:hover {
+      background: var(--sage);
+      color: #121110;
+    }
+
+    .btn-jw {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: var(--radius-md);
+      padding: 12px 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: border-color 0.15s ease;
+    }
+
+    .btn-jw:hover {
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    /* Elenenler & İzlenenler Listesi */
+    .pool-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .pool-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .pool-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .pool-item-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .pool-item-meta {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    /* Alt Bilgi & Yedekleme */
+    footer {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      margin-top: 10px;
+      text-align: center;
+    }
+
+    .footer-note {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .backup-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mini-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 7px 11px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .mini-btn:hover {
+      border-color: var(--amber);
+      color: var(--text);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--surface-elevated);
+      border: 1px solid var(--amber-border);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 60;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Üst Başlık -->
+    <header>
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect>
+            <line x1="7" y1="2" x2="7" y2="22"></line>
+            <line x1="17" y1="2" x2="17" y2="22"></line>
+            <line x1="2" y1="12" x2="22" y2="12"></line>
+            <line x1="2" y1="7" x2="7" y2="7"></line>
+            <line x1="2" y1="17" x2="7" y2="17"></line>
+            <line x1="17" y1="17" x2="22" y2="17"></line>
+            <line x1="17" y1="7" x2="22" y2="7"></line>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Akşam Film Seçici</h1>
+          <p>Netflix & HBO Max Türkiye · 500 Seçkin Film</p>
+        </div>
+      </div>
+      <span class="imdb-rule-badge">IMDb ≥ 6.0</span>
+    </header>
+
+    <!-- Sekmeler -->
+    <nav class="tabs" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="pick">Tek Atış Seç</button>
+      <button type="button" class="tab-btn" data-tab="pool">Elenenler (<span id="poolCountTab">0</span>)</button>
+    </nav>
+
+    <!-- SEKME 1: TEK ATIŞLIK SEÇİM EKRANI -->
+    <section id="tabPick">
+      <!-- Platform Filtresi -->
+      <div class="filter-block">
+        <div class="filter-label">
+          <span>Platform</span>
+          <span id="matchingCountLabel">Havuz Hazır</span>
+        </div>
+        <div class="pill-row" id="platformFilters">
+          <button type="button" class="pill active" data-platform="ALL">Tümü</button>
+          <button type="button" class="pill" data-platform="Netflix">Netflix</button>
+          <button type="button" class="pill" data-platform="HBO Max">HBO Max</button>
+        </div>
+      </div>
+
+      <!-- Tür Filtresi -->
+      <div class="filter-block">
+        <div class="filter-label"><span>Tür</span></div>
+        <div class="pill-row" id="genreFilters">
+          <button type="button" class="pill active" data-genre="ALL">Tümü</button>
+          <button type="button" class="pill" data-genre="Bilim Kurgu">Bilim Kurgu</button>
+          <button type="button" class="pill" data-genre="Gerilim">Gerilim</button>
+          <button type="button" class="pill" data-genre="Dram/Psikoloji">Dram/Psikoloji</button>
+          <button type="button" class="pill" data-genre="Biyografi/Tarih">Biyografi/Tarih</button>
+          <button type="button" class="pill" data-genre="Suç/Gizem">Suç/Gizem</button>
+        </div>
+      </div>
+
+      <!-- Ana Seçim Sahnesi -->
+      <div class="spotlight-card">
+        <div class="queue-status-bar">
+          <span id="cycleProgressText">Bir daha gelmeyecek (elenen): <strong>0</strong> film</span>
+          <span id="sourceModeTag" style="color:var(--amber); font-weight:700;">500 Film Havuzu</span>
+        </div>
+
+        <!-- Henüz seçim yapılmadıysa -->
+        <div id="idleState" class="idle-box">
+          <h2>Her İstek = Yepyeni Tek Film</h2>
+          <p>250 Netflix ve 250 HBO Max filmi arasından karşına çıkan her yapım kalıcı olarak işaretlenir ve <strong>bir daha asla önerilmez</strong>.</p>
+          <button type="button" id="pickFirstBtn" class="primary-cta">
+            Yeni Film Öner
+          </button>
+        </div>
+
+        <!-- Önerilen Tek Film Kartı -->
+        <div id="pickedState" class="hidden">
+          <div id="movieHeroContainer" class="movie-hero"></div>
+
+          <button type="button" id="pickNextBtn" class="primary-cta">
+            Bunu Geç · Yeni Film Öner (Bir Daha Gelmez)
+          </button>
+
+          <div class="secondary-actions">
+            <button type="button" id="markWatchedBtn" class="btn-watched">
+              ✓ İzledim / Listeye Kaydet
+            </button>
+            <a id="jwVerifyLink" href="https://www.justwatch.com/tr" target="_blank" rel="noopener noreferrer" class="btn-jw">
+              JustWatch TR ↗
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEKME 2: ELENENLER & İZLENENLER GEÇMİŞİ -->
+    <section id="tabPool" class="hidden">
+      <div class="filter-block">
+        <div class="filter-label">
+          <span>Bir Daha Gösterilmeyecek Filmler</span>
+          <span id="poolStatsSummary">0 elendi · 0 izlendi</span>
+        </div>
+        <div class="pill-row" id="poolStatusFilters">
+          <button type="button" class="pill active" data-pstatus="dismissed">Görülen / Elenenler</button>
+          <button type="button" class="pill" data-pstatus="watched">İzlenenler</button>
+        </div>
+      </div>
+      <div id="poolListContainer" class="pool-list"></div>
+    </section>
+
+    <!-- Alt Bilgi & JSON Yedekleme -->
+    <footer>
+      <div class="footer-note">Gösterilen her film kalıcı hafızaya alınır; asla tekrar önerilmez.</div>
+      <div class="backup-row">
+        <button type="button" id="exportJsonBtn" class="mini-btn">JSON Yedek</button>
+        <button type="button" id="importJsonBtn" class="mini-btn">Yükle</button>
+        <input type="file" id="importFileInput" accept=".json,application/json" class="hidden" />
+      </div>
+    </footer>
+  </div>
+
+  <!-- Bildirim Çubuğu -->
+  <div id="toast" class="toast">İşlem tamamlandı</div>
+
+  <script>
+    /**
+     * Akşam Film Seçici — 500 Filmlik Tekrarsız Yerel Katalog
+     * 250 Netflix Türkiye + 250 HBO Max Türkiye · IMDb >= 6.0 · Kalıcı Kara Liste
+     */
+    const STORAGE_KEY = 'aksam_film_secici_500_v1';
+
+    // 250 NETFLIX + 250 HBO MAX TÜRKİYE FİLM HAVUZU (Tamamı IMDb >= 6.0)
+    const SEED_MOVIES = [
+      // === NETFLIX TÜRKİYE (1 - 250) ===
+      { id: 'nf_1', title: 'All Quiet on the Western Front', platform: 'Netflix', imdb: 7.8, genre: 'Biyografi/Tarih', meta: '2022 · 148 dk', pitch: 'I. Dünya Savaşı siperlerinde genç bir Alman askerinin cephedeki yıkıcı gerçeklikle yüzleşmesi.' },
+      { id: 'nf_2', title: 'Society of the Snow', platform: 'Netflix', imdb: 7.8, genre: 'Biyografi/Tarih', meta: '2023 · 144 dk', pitch: '1972 And Dağları uçak kazasından sağ kurtulanların dondurucu doğada hayatta kalma mücadelesi.' },
+      { id: 'nf_3', title: 'The Killer', platform: 'Netflix', imdb: 6.7, genre: 'Gerilim', meta: '2023 · 118 dk', pitch: 'David Fincher imzalı, soğukkanlı bir suikastçının tek bir hatanın ardından kendi işverenleriyle hesaplaşması.' },
+      { id: 'nf_4', title: 'Marriage Story', platform: 'Netflix', imdb: 7.9, genre: 'Dram/Psikoloji', meta: '2019 · 137 dk', pitch: 'Bir tiyatro yönetmeni ile oyuncunun kıyıdan kıyıya uzanan yıpratıcı boşanma süreci.' },
+      { id: 'nf_5', title: 'The Irishman', platform: 'Netflix', imdb: 7.8, genre: 'Suç/Gizem', meta: '2019 · 209 dk', pitch: 'Scorsese yönetiminde savaş sonrası Amerika’da organize suç ve Jimmy Hoffa’nın kayboluşu.' },
+      { id: 'nf_6', title: 'Guillermo del Toro’s Pinocchio', platform: 'Netflix', imdb: 7.6, genre: 'Dram/Psikoloji', meta: '2022 · 117 dk', pitch: 'Faşist İtalya atmosferinde geçen, yas ve itaatsizlik temalı karanlık stop-motion başyapıt.' },
+      { id: 'nf_7', title: 'Glass Onion: A Knives Out Mystery', platform: 'Netflix', imdb: 7.1, genre: 'Suç/Gizem', meta: '2022 · 139 dk', pitch: 'Dedektif Benoit Blanc’ın Yunanistan’da bir teknoloji milyarderinin özel adasında çözdüğü cinayet.' },
+      { id: 'nf_8', title: 'Roma', platform: 'Netflix', imdb: 7.7, genre: 'Dram/Psikoloji', meta: '2018 · 135 dk', pitch: '1970’ler Meksiko City’sinde orta sınıf bir ailenin hizmetçisinin gözünden siyasal ve kişisel sarsıntılar.' },
+      { id: 'nf_9', title: 'The Power of the Dog', platform: 'Netflix', imdb: 6.8, genre: 'Dram/Psikoloji', meta: '2021 · 126 dk', pitch: '1925 Montana’sında baskıcı bir çiftlik sahibinin kardeşinin yeni eşiyle girdiği psikolojik savaş.' },
+      { id: 'nf_10', title: 'Don’t Look Up', platform: 'Netflix', imdb: 7.2, genre: 'Bilim Kurgu', meta: '2021 · 138 dk', pitch: 'Dünyaya çarpmak üzere olan dev kuyruklu yıldızı halka anlatmaya çalışan iki gökbilimcinin kara mizahı.' },
+      { id: 'nf_11', title: 'The Platform (El Hoyo)', platform: 'Netflix', imdb: 7.0, genre: 'Bilim Kurgu', meta: '2019 · 94 dk', pitch: 'Dikey bir hapishanede yukarıdan aşağıya inen yemek platformu üzerinden çarpıcı sınıf alegorisi.' },
+      { id: 'nf_12', title: 'I Care a Lot', platform: 'Netflix', imdb: 6.4, genre: 'Gerilim', meta: '2020 · 118 dk', pitch: 'Yaşlıları yasal vasilik yoluyla dolandıran acımasız bir kadının yanlış hedefi seçmesi.' },
+      { id: 'nf_13', title: 'The Trial of the Chicago 7', platform: 'Netflix', imdb: 7.7, genre: 'Biyografi/Tarih', meta: '2020 · 129 dk', pitch: '1968 Vietnam Savaşı karşıtı protestoların ardından yargılanan yedi aktivistin mahkeme dramı.' },
+      { id: 'nf_14', title: 'Okja', platform: 'Netflix', imdb: 7.3, genre: 'Bilim Kurgu', meta: '2017 · 120 dk', pitch: 'Bong Joon-ho’dan genç bir kızın çok uluslu bir şirketin elinden dev dostunu kurtarma çabası.' },
+      { id: 'nf_15', title: 'Uncut Gems', platform: 'Netflix', imdb: 7.4, genre: 'Gerilim', meta: '2019 · 135 dk', pitch: 'New York’ta kumar bağımlısı bir mücevhercinin yüksek riskli bahislerle nefes kesen düşüşü.' },
+      { id: 'nf_16', title: 'The Two Popes', platform: 'Netflix', imdb: 7.6, genre: 'Biyografi/Tarih', meta: '2019 · 125 dk', pitch: 'Papa XVI. Benedictus ile geleceğin Papası Francis arasındaki inanç, gelenek ve değişim diyalogları.' },
+      { id: 'nf_17', title: 'El Camino: A Breaking Bad Movie', platform: 'Netflix', imdb: 7.3, genre: 'Suç/Gizem', meta: '2019 · 122 dk', pitch: 'Jesse Pinkman’ın esaretten kurtulduktan sonra geçmişinden kaçıp yeni bir hayat kurma mücadelesi.' },
+      { id: 'nf_18', title: 'Leave the World Behind', platform: 'Netflix', imdb: 6.4, genre: 'Gerilim', meta: '2023 · 138 dk', pitch: 'Tatil evinde kalan iki ailenin ülke çapında başlayan gizemli siber çöküş ortasındaki gerilimi.' },
+      { id: 'nf_19', title: 'The Stranger', platform: 'Netflix', imdb: 6.6, genre: 'Suç/Gizem', meta: '2022 · 117 dk', pitch: 'Avustralya’da yıllar önce işlenen bir çocuk cinayetini çözmek için kurulan gizli polis operasyonu.' },
+      { id: 'nf_20', title: 'Athena', platform: 'Netflix', imdb: 6.8, genre: 'Dram/Psikoloji', meta: '2022 · 99 dk', pitch: 'Küçük kardeşlerinin trajik ölümü sonrası Paris banliyösünde üç kardeşin çatışan öfkesi.' },
+      { id: 'nf_21', title: 'The Wonderful Story of Henry Sugar', platform: 'Netflix', imdb: 7.4, genre: 'Dram/Psikoloji', meta: '2023 · 39 dk', pitch: 'Wes Anderson uyarlamasıyla gözleri kapalı görebilmeyi öğrenen zengin bir adamın dönüşümü.' },
+      { id: 'nf_22', title: 'Nimona', platform: 'Netflix', imdb: 7.5, genre: 'Bilim Kurgu', meta: '2023 · 101 dk', pitch: 'Fütüristik orta çağ dünyasında suçlanan bir şövalye ile şekil değiştiren asi bir gencin ittifakı.' },
+      { id: 'nf_23', title: 'Tick, Tick... Boom!', platform: 'Netflix', imdb: 7.5, genre: 'Biyografi/Tarih', meta: '2021 · 115 dk', pitch: '30 yaşına yaklaşan genç tiyatro bestecisi Jonathan Larson’ın zamanla ve tutkuyla yarışı.' },
+      { id: 'nf_24', title: 'The King', platform: 'Netflix', imdb: 7.3, genre: 'Biyografi/Tarih', meta: '2019 · 140 dk', pitch: 'Tahtı istemeyen Prens Hal’in Kral V. Henry olarak saray entrikaları ve Agincourt Savaşı’na sürüklenmesi.' },
+      { id: 'nf_25', title: 'Annihilation', platform: 'Netflix', imdb: 6.8, genre: 'Bilim Kurgu', meta: '2018 · 115 dk', pitch: 'Doğa yasalarının mutasyona uğradığı gizemli bir bölgeye giren bilim ekibinin psikolojik yolculuğu.' },
+      { id: 'nf_26', title: 'Arrival', platform: 'Netflix', imdb: 7.9, genre: 'Bilim Kurgu', meta: '2016 · 116 dk', pitch: 'Dünyaya inen uzaylıların dilini çözmeye çalışan dilbilimcinin zaman algısını değiştiren keşfi.' },
+      { id: 'nf_27', title: 'Nightcrawler', platform: 'Netflix', imdb: 7.8, genre: 'Gerilim', meta: '2014 · 117 dk', pitch: 'Los Angeles gecelerinde kaza ve suç görüntüleri avlayan sosyopat bir kameramanın yükselişi.' },
+      { id: 'nf_28', title: 'Whiplash', platform: 'Netflix', imdb: 8.5, genre: 'Dram/Psikoloji', meta: '2014 · 106 dk', pitch: 'Mükemmellik takıntılı bir caz eğitmeni ile sınırlarını zorlayan genç bateristin psikolojik düellosu.' },
+      { id: 'nf_29', title: 'Ex Machina', platform: 'Netflix', imdb: 7.7, genre: 'Bilim Kurgu', meta: '2014 · 108 dk', pitch: 'İzole bir tesiste insansı yapay zekaya Turing testi uygulayan genç yazılımcının zihin oyunu.' },
+      { id: 'nf_30', title: 'Zodiac', platform: 'Netflix', imdb: 7.7, genre: 'Suç/Gizem', meta: '2007 · 157 dk', pitch: 'San Francisco’yu terörize eden seri katilin şifrelerini çözmeye hayatını adayan gazeteci ve dedektifler.' },
+      { id: 'nf_31', title: 'The Social Network', platform: 'Netflix', imdb: 7.8, genre: 'Biyografi/Tarih', meta: '2010 · 120 dk', pitch: 'Harvard yurt odasında doğan Facebook’un milyar dolarlık hukuk savaşlarına ve yalnızlığa uzanan hikayesi.' },
+      { id: 'nf_32', title: 'Moneyball', platform: 'Netflix', imdb: 7.6, genre: 'Biyografi/Tarih', meta: '2011 · 133 dk', pitch: 'Kısıtlı bütçeli bir beyzbol takımını geleneksel sezgiler yerine istatistik bilimiyle yeniden kuran yönetici.' },
+      { id: 'nf_33', title: 'Gone Girl', platform: 'Netflix', imdb: 8.1, genre: 'Gerilim', meta: '2014 · 149 dk', pitch: 'Evlilik yıldönümünde ortadan kaybolan bir kadın ve medya baskısı altında şüpheli konumuna düşen kocası.' },
+      { id: 'nf_34', title: '1917', platform: 'Netflix', imdb: 8.2, genre: 'Biyografi/Tarih', meta: '2019 · 119 dk', pitch: 'Tek plan çekim hissiyle iki İngiliz askerinin 1600 askeri pusudan kurtarmak için zamana karşı koşusu.' },
+      { id: 'nf_35', title: 'Blade Runner 2049', platform: 'Netflix', imdb: 8.0, genre: 'Bilim Kurgu', meta: '2017 · 164 dk', pitch: 'Toplum düzenini yıkabilecek eski bir sırrı keşfeden yeni nesil ödül avcısının varoluş arayışı.' },
+      { id: 'nf_36', title: 'Sicario', platform: 'Netflix', imdb: 7.6, genre: 'Gerilim', meta: '2015 · 121 dk', pitch: 'ABD-Meksika sınırındaki kartel savaşına dahil edilen idealist FBI ajanının ahlaki sınırlarının erimesi.' },
+      { id: 'nf_37', title: 'Hell or High Water', platform: 'Netflix', imdb: 7.6, genre: 'Suç/Gizem', meta: '2016 · 102 dk', pitch: 'Aile çiftliklerini kurtarmak için küçük banka şubelerini soyan iki kardeş ve peşlerindeki emekli şerif.' },
+      { id: 'nf_38', title: 'Wind River', platform: 'Netflix', imdb: 7.7, genre: 'Suç/Gizem', meta: '2017 · 107 dk', pitch: 'Karlarla kaplı Kızılderili bölgesinde donmuş halde bulunan genç kadının ölümünü araştıran iz sürücü.' },
+      { id: 'nf_39', title: 'The Guilty (Den Skyldige)', platform: 'Netflix', imdb: 7.5, genre: 'Gerilim', meta: '2018 · 85 dk', pitch: 'Tek mekanda geçen, acil çağrı merkezine düşen kaçırılma telefonuyla nefes kesen Danimarka gerilimi.' },
+      { id: 'nf_40', title: 'Mirage (Durante la tormenta)', platform: 'Netflix', imdb: 7.4, genre: 'Bilim Kurgu', meta: '2018 · 128 dk', pitch: 'Zaman kırılması sırasında 25 yıl önceki bir çocuğun hayatını kurtaran kadının kendi gerçekliğini kaybetmesi.' },
+      { id: 'nf_41', title: 'The Invisible Guest (Contratiempo)', platform: 'Netflix', imdb: 8.0, genre: 'Suç/Gizem', meta: '2016 · 106 dk', pitch: 'Kilitli bir otel odasında sevgilisinin cesediyle uyanan iş insanının avukatıyla kurduğu savunma labirenti.' },
+      { id: 'nf_42', title: 'Forgotten', platform: 'Netflix', imdb: 7.4, genre: 'Gerilim', meta: '2017 · 109 dk', pitch: 'Kaçırıldıktan 19 gün sonra bambaşka biri olarak geri dönen ağabeyinin sırrını çözen genç.' },
+      { id: 'nf_43', title: 'The Call', platform: 'Netflix', imdb: 7.1, genre: 'Gerilim', meta: '2020 · 112 dk', pitch: 'Aynı evde 20 yıl arayla yaşayan iki kadının eski bir sabit hat üzerinden kurduğu tehlikeli iletişim.' },
+      { id: 'nf_44', title: 'Klaus', platform: 'Netflix', imdb: 8.2, genre: 'Dram/Psikoloji', meta: '2019 · 96 dk', pitch: 'Bencil bir postacının kutup kasabasındaki oyuncak ustasıyla dostluğunun kasabayı dönüştürmesi.' },
+      { id: 'nf_45', title: 'His House', platform: 'Netflix', imdb: 6.5, genre: 'Gerilim', meta: '2020 · 93 dk', pitch: 'Güney Sudan’dan İngiltere’ye sığınan bir çiftin yerleştirildikleri evde geçmişin travmalarıyla yüzleşmesi.' },
+      { id: 'nf_46', title: 'The Devil All the Time', platform: 'Netflix', imdb: 7.1, genre: 'Suç/Gizem', meta: '2020 · 138 dk', pitch: 'Savaş sonrası Ohio’da yozlaşmış karakterlerin kesişen karanlık yazgıları.' },
+      { id: 'nf_47', title: 'The Mitchells vs. the Machines', platform: 'Netflix', imdb: 7.6, genre: 'Bilim Kurgu', meta: '2021 · 114 dk', pitch: 'Yapay zeka kıyameti başladığında insanlığı kurtarmak zorunda kalan uyumsuz bir ailenin yolculuğu.' },
+      { id: 'nf_48', title: 'Da 5 Bloods', platform: 'Netflix', imdb: 6.5, genre: 'Biyografi/Tarih', meta: '2020 · 154 dk', pitch: 'Dört siyahi Vietnam gazisinin hem komutanlarının naaşını hem de gömülü altını bulmak için dönüşü.' },
+      { id: 'nf_49', title: 'I’m Thinking of Ending Things', platform: 'Netflix', imdb: 6.6, genre: 'Dram/Psikoloji', meta: '2020 · 134 dk', pitch: 'Charlie Kaufman’dan kar fırtınasında erkek arkadaşının ailesiyle tanışmaya giden genç kadının zihin yolculuğu.' },
+      { id: 'nf_50', title: 'Reptile', platform: 'Netflix', imdb: 6.8, genre: 'Suç/Gizem', meta: '2023 · 134 dk', pitch: 'Genç bir emlakçının vahşi cinayetini araştıran dedektifin kendi hayatındaki yanılsamaları fark etmesi.' },
+      { id: 'nf_51', title: 'Hit Man', platform: 'Netflix', imdb: 6.8, genre: 'Suç/Gizem', meta: '2023 · 115 dk', pitch: 'Polis için sahte kiralık katil kılığına giren üniversite profesörünün müşterilerinden birine aşık olması.' },
+      { id: 'nf_52', title: 'Rebel Ridge', platform: 'Netflix', imdb: 6.8, genre: 'Gerilim', meta: '2024 · 131 dk', pitch: 'Eski bir deniz piyadesinin küçük bir kasabadaki yozlaşmış polis teşkilatıyla tek başına hesaplaşması.' },
+      { id: 'nf_53', title: 'His Three Daughters', platform: 'Netflix', imdb: 7.3, genre: 'Dram/Psikoloji', meta: '2023 · 101 dk', pitch: 'Hasta babalarının son günlerinde New York apartmanında bir araya gelen üç kız kardeşin yüzleşmesi.' },
+      { id: 'nf_54', title: 'Woman of the Hour', platform: 'Netflix', imdb: 6.6, genre: 'Suç/Gizem', meta: '2023 · 95 dk', pitch: '1970’lerde bir televizyon flört yarışmasına katılan seri katil Rodney Alcala’nın gerçek hikayesi.' },
+      { id: 'nf_55', title: 'It’s What’s Inside', platform: 'Netflix', imdb: 6.6, genre: 'Bilim Kurgu', meta: '2024 · 103 dk', pitch: 'Düğün öncesi buluşan üniversite arkadaşlarının zihin değiştiren gizemli bir cihazla kaosa sürüklenmesi.' },
+      { id: 'nf_56', title: 'The Piano Lesson', platform: 'Netflix', imdb: 6.2, genre: 'Dram/Psikoloji', meta: '2024 · 127 dk', pitch: 'Büyük Buhran döneminde aile yadigarı piyanonun satılıp satılmayacağı üzerine iki kardeşin çatışması.' },
+      { id: 'nf_57', title: 'Carry-On', platform: 'Netflix', imdb: 6.5, genre: 'Gerilim', meta: '2024 · 119 dk', pitch: 'Noel arifesinde gizemli bir yolcu tarafından tehlikeli bir paketi uçağa sokmaya zorlanan güvenlik görevlisi.' },
+      { id: 'nf_58', title: 'May December', platform: 'Netflix', imdb: 6.8, genre: 'Dram/Psikoloji', meta: '2023 · 117 dk', pitch: 'Yıllar önce skandalla evlenen bir çiftin hayatını canlandıracak oyuncunun eve gelmesiyle açılan yaralar.' },
+      { id: 'nf_59', title: 'Nyad', platform: 'Netflix', imdb: 7.1, genre: 'Biyografi/Tarih', meta: '2023 · 121 dk', pitch: '64 yaşındaki maraton yüzücüsü Diana Nyad’ın Küba’dan Florida’ya köpekbalıklı sularda yüzme hedefi.' },
+      { id: 'nf_60', title: 'Rustin', platform: 'Netflix', imdb: 6.5, genre: 'Biyografi/Tarih', meta: '2023 · 106 dk', pitch: '1963 Washington Yürüyüşü’nün arkasındaki dahi stratejist Bayard Rustin’in mücadelesi.' },
+      { id: 'nf_61', title: 'Fair Play', platform: 'Netflix', imdb: 6.4, genre: 'Dram/Psikoloji', meta: '2023 · 113 dk', pitch: 'Aynı finans şirketinde çalışan gizli nişanlı bir çiftin beklenmedik terfi sonrası yıkılan dengeleri.' },
+      { id: 'nf_62', title: 'Maestro', platform: 'Netflix', imdb: 6.5, genre: 'Biyografi/Tarih', meta: '2023 · 129 dk', pitch: 'Ünlü besteci Leonard Bernstein ile eşi Felicia Montealegre’nin karmaşık aşk ve sanat hayatı.' },
+      { id: 'nf_63', title: 'The Pale Blue Eye', platform: 'Netflix', imdb: 6.6, genre: 'Suç/Gizem', meta: '2022 · 128 dk', pitch: '1830 West Point Askeri Akademisi’ndeki cinayeti genç öğrenci Edgar Allan Poe ile çözen dedektif.' },
+      { id: 'nf_64', title: 'The Wonder', platform: 'Netflix', imdb: 6.6, genre: 'Dram/Psikoloji', meta: '2022 · 108 dk', pitch: '1862 İrlanda’sında aylarca yemek yemeden hayatta kaldığı iddia edilen kızı inceleyen İngiliz hemşire.' },
+      { id: 'nf_65', title: 'Hustle', platform: 'Netflix', imdb: 7.3, genre: 'Dram/Psikoloji', meta: '2022 · 117 dk', pitch: 'İspanya sokaklarında keşfettiği yetenekli oyuncuyu NBA seçmelerine hazırlayan basketbol gözlemcisi.' },
+      { id: 'nf_66', title: 'The Sea Beast', platform: 'Netflix', imdb: 7.0, genre: 'Bilim Kurgu', meta: '2022 · 115 dk', pitch: 'Deniz canavarı avcısının gemisine gizlice binen küçük kızın asıl canavarların kim olduğunu göstermesi.' },
+      { id: 'nf_67', title: 'Apollo 10 1/2: A Space Age Childhood', platform: 'Netflix', imdb: 7.2, genre: 'Biyografi/Tarih', meta: '2022 · 97 dk', pitch: 'Richard Linklater’dan 1969 Ay’a iniş yazını bir çocuğun hayal gücüyle birleştiren nostaljik anlatı.' },
+      { id: 'nf_68', title: 'The Harder They Fall', platform: 'Netflix', imdb: 6.6, genre: 'Suç/Gizem', meta: '2021 · 139 dk', pitch: 'Eski düşmanının hapisten çıktığını öğrenen kanun kaçağının intikam için çetesini yeniden toplaması.' },
+      { id: 'nf_69', title: 'Passing', platform: 'Netflix', imdb: 6.5, genre: 'Dram/Psikoloji', meta: '2021 · 98 dk', pitch: '1920’ler New York’unda beyaz kimliğine bürünerek yaşayan iki siyahi kadının tekinsiz karşılaşması.' },
+      { id: 'nf_70', title: 'The Hand of God', platform: 'Netflix', imdb: 7.3, genre: 'Dram/Psikoloji', meta: '2021 · 130 dk', pitch: 'Paolo Sorrentino’dan 1980’ler Napoli’sinde Maradona heyecanı ve aile trajedisi arasında büyüyen genç.' },
+      { id: 'nf_71', title: 'The Dig', platform: 'Netflix', imdb: 7.1, genre: 'Biyografi/Tarih', meta: '2021 · 112 dk', pitch: 'II. Dünya Savaşı arifesinde İngiltere’de yapılan tarihi Sutton Hoo gemi mezarı kazısının gerçek hikayesi.' },
+      { id: 'nf_72', title: 'The White Tiger', platform: 'Netflix', imdb: 7.1, genre: 'Dram/Psikoloji', meta: '2021 · 125 dk', pitch: 'Hindistan’da zengin bir ailenin şoförlüğünü yapan zeki gencin sınıf zincirlerini kırma hikayesi.' },
+      { id: 'nf_73', title: 'Ma Rainey’s Black Bottom', platform: 'Netflix', imdb: 6.9, genre: 'Dram/Psikoloji', meta: '2020 · 94 dk', pitch: '1927 Chicago’sunda efsanevi blues şarkıcısı Ma Rainey ve hırslı trompetçisinin stüdyo gerilimi.' },
+      { id: 'nf_74', title: 'Mank', platform: 'Netflix', imdb: 6.8, genre: 'Biyografi/Tarih', meta: '2020 · 131 dk', pitch: 'Yurttaş Kane senaristi Herman J. Mankiewicz’in 1930’lar Hollywood’undaki alkol ve iktidar mücadelesi.' },
+      { id: 'nf_75', title: 'Pieces of a Woman', platform: 'Netflix', imdb: 7.0, genre: 'Dram/Psikoloji', meta: '2020 · 126 dk', pitch: 'Evde doğum sırasında bebeğini kaybeden bir kadının yas, öfke ve mahkeme süreciyle başa çıkışı.' },
+      { id: 'nf_76', title: 'Enola Holmes', platform: 'Netflix', imdb: 6.6, genre: 'Suç/Gizem', meta: '2020 · 123 dk', pitch: 'Sherlock Holmes’ün genç kız kardeşi Enola’nın kayıp annesini ararken genç bir lordu kurtarması.' },
+      { id: 'nf_77', title: 'Enola Holmes 2', platform: 'Netflix', imdb: 6.8, genre: 'Suç/Gizem', meta: '2022 · 129 dk', pitch: 'Kendi dedektiflik bürosunu açan Enola’nın kibrit fabrikasında kaybolan bir kızı arama vakası.' },
+      { id: 'nf_78', title: 'Extraction', platform: 'Netflix', imdb: 6.8, genre: 'Gerilim', meta: '2020 · 116 dk', pitch: 'Paralı asker Tyler Rake’in Dakka’da kaçırılan bir suç baronunun oğlunu kurtarma operasyonu.' },
+      { id: 'nf_79', title: 'Extraction 2', platform: 'Netflix', imdb: 7.0, genre: 'Gerilim', meta: '2023 · 122 dk', pitch: 'Ölümden dönen Tyler Rake’in Gürcistan’daki yüksek güvenlikli hapishaneden bir aileyi kaçırması.' },
+      { id: 'nf_80', title: 'Dolemite Is My Name', platform: 'Netflix', imdb: 7.2, genre: 'Biyografi/Tarih', meta: '2019 · 118 dk', pitch: '1970’lerde tüm reddedilmelere rağmen kendi filmini çeken komedyen Rudy Ray Moore’un yükselişi.' },
+      { id: 'nf_81', title: 'The Ballad of Buster Scruggs', platform: 'Netflix', imdb: 7.2, genre: 'Dram/Psikoloji', meta: '2018 · 133 dk', pitch: 'Coen Kardeşler’den Vahşi Batı’da geçen altı farklı kara mizah ve kader hikayesi.' },
+      { id: 'nf_82', title: 'Outlaw King', platform: 'Netflix', imdb: 6.9, genre: 'Biyografi/Tarih', meta: '2018 · 121 dk', pitch: 'İskoçya Kralı Robert the Bruce’un İngiliz işgaline karşı gerilla savaşı başlatması.' },
+      { id: 'nf_83', title: 'Private Life', platform: 'Netflix', imdb: 7.2, genre: 'Dram/Psikoloji', meta: '2018 · 123 dk', pitch: 'Çocuk sahibi olabilmek için her türlü tıbbi ve duygusal sınırı zorlayan New Yorklu çift.' },
+      { id: 'nf_84', title: 'Mudbound', platform: 'Netflix', imdb: 7.4, genre: 'Dram/Psikoloji', meta: '2017 · 134 dk', pitch: 'II. Dünya Savaşı sonrası Mississippi’de biri beyaz biri siyahi iki ailenin ırkçılık ve toprak çatışması.' },
+      { id: 'nf_85', title: 'Beasts of No Nation', platform: 'Netflix', imdb: 7.7, genre: 'Dram/Psikoloji', meta: '2015 · 137 dk', pitch: 'Batı Afrika’da iç savaşta ailesini kaybeden küçük bir çocuğun acımasız bir komutanın ordusuna katılması.' },
+      { id: 'nf_86', title: 'The Meyerowitz Stories', platform: 'Netflix', imdb: 6.9, genre: 'Dram/Psikoloji', meta: '2017 · 112 dk', pitch: 'Bencil bir heykeltıraş babanın gölgesinde büyüyen üç yetişkin kardeşin New York buluşması.' },
+      { id: 'nf_87', title: 'Gerald’s Game', platform: 'Netflix', imdb: 6.5, genre: 'Gerilim', meta: '2017 · 103 dk', pitch: 'Issız göl evinde yatağa kelepçeli kalan bir kadının hem susuzluk hem de zihnindeki karanlıkla savaşı.' },
+      { id: 'nf_88', title: '1922', platform: 'Netflix', imdb: 6.2, genre: 'Gerilim', meta: '2017 · 102 dk', pitch: 'Toprağını satmamak için oğlunu da suça ortak ederek eşini öldüren çiftçinin vicdan azabı.' },
+      { id: 'nf_89', title: 'I Don’t Feel at Home in This World Anymore', platform: 'Netflix', imdb: 6.9, genre: 'Suç/Gizem', meta: '2017 · 96 dk', pitch: 'Evi soyulan depresif bir hemşirenin komşusuyla birlikte hırsızların izini sürmesi.' },
+      { id: 'nf_90', title: 'Calibre', platform: 'Netflix', imdb: 6.8, genre: 'Gerilim', meta: '2018 · 101 dk', pitch: 'İskoçya yaylalarında av gezisine çıkan iki eski dostun korkunç bir kazayı gizlemeye çalışması.' },
+      { id: 'nf_91', title: 'The Ritual', platform: 'Netflix', imdb: 6.4, genre: 'Gerilim', meta: '2017 · 94 dk', pitch: 'İsveç ormanlarında kestirme yola sapan dört arkadaşın kadim bir lanetin avına dönüşmesi.' },
+      { id: 'nf_92', title: 'Apostle', platform: 'Netflix', imdb: 6.3, genre: 'Gerilim', meta: '2018 · 130 dk', pitch: '1905 yılında kaçırılan kız kardeşini kurtarmak için izole bir tarikat adasına sızan adam.' },
+      { id: 'nf_93', title: 'Cam', platform: 'Netflix', imdb: 6.0, genre: 'Gerilim', meta: '2018 · 94 dk', pitch: 'Çevrimiçi hesabının tıpatıp kendisine benzeyen bir kopyası tarafından ele geçirildiğini gören kadın.' },
+      { id: 'nf_94', title: 'The Night Comes for Us', platform: 'Netflix', imdb: 6.9, genre: 'Gerilim', meta: '2018 · 121 dk', pitch: 'Küçük bir kızı korumak için kendi suç örgütüne ihanet eden infazcının nefes kesen dövüşü.' },
+      { id: 'nf_95', title: 'RRR', platform: 'Netflix', imdb: 7.8, genre: 'Biyografi/Tarih', meta: '2022 · 187 dk', pitch: '1920’ler Hindistan’ında İngiliz sömürge yönetimine karşı yolları kesişen iki devrimcinin destanı.' },
+      { id: 'nf_96', title: 'Badla', platform: 'Netflix', imdb: 7.7, genre: 'Suç/Gizem', meta: '2019 · 118 dk', pitch: 'Cinayetle suçlanan genç bir iş kadını ile davasını tek gecede çözmeye çalışan usta avukat.' },
+      { id: 'nf_97', title: 'Andhadhun', platform: 'Netflix', imdb: 8.2, genre: 'Suç/Gizem', meta: '2018 · 139 dk', pitch: 'Kör taklidi yapan bir piyanistin işlenen bir cinayete istemeden tanık olmasıyla başlayan kara gerilim.' },
+      { id: 'nf_98', title: 'Drishyam', platform: 'Netflix', imdb: 8.2, genre: 'Suç/Gizem', meta: '2015 · 163 dk', pitch: 'Ailesini büyük bir suçtan korumak için izlediği filmlerden öğrendikleriyle kusursuz bir alibi kuran baba.' },
+      { id: 'nf_99', title: 'Talvar', platform: 'Netflix', imdb: 8.1, genre: 'Suç/Gizem', meta: '2015 · 132 dk', pitch: 'Gerçek bir çifte cinayet soruşturmasında polis hataları ve üç farklı bakış açısının çarpışması.' },
+      { id: 'nf_100', title: 'Article 15', platform: 'Netflix', imdb: 8.1, genre: 'Suç/Gizem', meta: '2019 · 130 dk', pitch: 'Kırsal bir kasabada kaybolan üç genç kızın izini sürerken kast sisteminin karanlığıyla yüzleşen polis.' },
+      { id: 'nf_101', title: 'Lagaan', platform: 'Netflix', imdb: 8.1, genre: 'Biyografi/Tarih', meta: '2001 · 224 dk', pitch: '1893’te ağır vergilerden kurtulmak için İngiliz subaylarına kriket maçında meydan okuyan köylüler.' },
+      { id: 'nf_102', title: 'Swades', platform: 'Netflix', imdb: 8.2, genre: 'Dram/Psikoloji', meta: '2004 · 189 dk', pitch: 'NASA’da çalışan bir mühendisin dadısını bulmak için döndüğü Hindistan köyünde kökleriyle yüzleşmesi.' },
+      { id: 'nf_103', title: 'Taare Zameen Par', platform: 'Netflix', imdb: 8.3, genre: 'Dram/Psikoloji', meta: '2007 · 162 dk', pitch: 'Disleksi nedeniyle tembel sanılan 8 yaşındaki bir çocuğun hayatını değiştiren resim öğretmeni.' },
+      { id: 'nf_104', title: '3 Idiots', platform: 'Netflix', imdb: 8.4, genre: 'Dram/Psikoloji', meta: '2009 · 170 dk', pitch: 'Hindistan’ın en zorlu mühendislik okulunda ezberci eğitim sistemini sorgulayan üç arkadaş.' },
+      { id: 'nf_105', title: 'Dangal', platform: 'Netflix', imdb: 8.3, genre: 'Biyografi/Tarih', meta: '2016 · 161 dk', pitch: 'Eski bir güreşçinin iki kızını dünya şampiyonu güreşçiler olarak yetiştirme mücadelesi.' },
+      { id: 'nf_106', title: 'PK', platform: 'Netflix', imdb: 8.1, genre: 'Bilim Kurgu', meta: '2014 · 153 dk', pitch: 'Dünyada mahsur kalan masum bir uzaylının insan toplumundaki dogmaları sorgulaması.' },
+      { id: 'nf_107', title: 'Queen', platform: 'Netflix', imdb: 8.1, genre: 'Dram/Psikoloji', meta: '2013 · 146 dk', pitch: 'Düğününe günler kala terk edilen genç kadının balayına Paris ve Amsterdam’a tek başına çıkması.' },
+      { id: 'nf_108', title: 'Barfi!', platform: 'Netflix', imdb: 8.1, genre: 'Dram/Psikoloji', meta: '2012 · 151 dk', pitch: '1970’ler Darjeeling’inde sağır ve dilsiz bir genç ile otizmli bir kadının dokunaklı hikayesi.' },
+      { id: 'nf_109', title: 'Zindagi Na Milegi Dobara', platform: 'Netflix', imdb: 8.2, genre: 'Dram/Psikoloji', meta: '2011 · 155 dk', pitch: 'Üç çocukluk arkadaşının İspanya’da çıktıkları bekarlığa veda yolculuğunda korkularıyla yüzleşmesi.' },
+      { id: 'nf_110', title: 'Dil Chahta Hai', platform: 'Netflix', imdb: 8.1, genre: 'Dram/Psikoloji', meta: '2001 · 183 dk', pitch: 'Üniversite sonrası hayat ve aşk tercihleri nedeniyle yolları ayrılan üç yakın dost.' },
+      { id: 'nf_111', title: 'Haider', platform: 'Netflix', imdb: 8.0, genre: 'Dram/Psikoloji', meta: '2014 · 160 dk', pitch: 'Shakespeare’in Hamlet eserinin 1995 Keşmir çatışmaları ortasındaki sarsıcı uyarlaması.' },
+      { id: 'nf_112', title: 'Udaan', platform: 'Netflix', imdb: 8.1, genre: 'Dram/Psikoloji', meta: '2010 · 134 dk', pitch: 'Yatılı okuldan atıldıktan sonra otoriter babasının yanına dönen genç şairin özgürlük arayışı.' },
+      { id: 'nf_113', title: 'Masaan', platform: 'Netflix', imdb: 8.1, genre: 'Dram/Psikoloji', meta: '2015 · 109 dk', pitch: 'Ganj Nehri kıyısındaki Varanasi’de toplumsal baskı ve yasla mücadele eden dört insan.' },
+      { id: 'nf_114', title: 'The Lunchbox', platform: 'Netflix', imdb: 7.8, genre: 'Dram/Psikoloji', meta: '2013 · 104 dk', pitch: 'Mumbai’deki sefertaslarının yanlışlıkla karışmasıyla mektuplaşmaya başlayan iki yalnız insan.' },
+      { id: 'nf_115', title: 'A Sun', platform: 'Netflix', imdb: 7.6, genre: 'Dram/Psikoloji', meta: '2019 · 156 dk', pitch: 'Küçük oğulları ıslah evine giren Tayvanlı bir ailenin sessiz dağılışı ve yeniden tutunuşu.' },
+      { id: 'nf_116', title: 'Burn After Reading', platform: 'Netflix', imdb: 7.0, genre: 'Suç/Gizem', meta: '2008 · 96 dk', pitch: 'Eski bir CIA ajanının anılarını içeren diski bulan iki spor salonu çalışanının şantaj fiyaskosu.' },
+      { id: 'nf_117', title: 'A Serious Man', platform: 'Netflix', imdb: 7.0, genre: 'Dram/Psikoloji', meta: '2009 · 106 dk', pitch: '1967’de hem işi hem ailesi aynı anda dağılan bir fizik profesörünün varoluşsal çaresizliği.' },
+      { id: 'nf_118', title: 'Inside Llewyn Davis', platform: 'Netflix', imdb: 7.4, genre: 'Dram/Psikoloji', meta: '2013 · 104 dk', pitch: '1961 Greenwich Village folk sahnesinde tutunmaya çalışan yetenekli ama inatçı müzisyenin bir haftası.' },
+      { id: 'nf_119', title: 'True Grit', platform: 'Netflix', imdb: 7.6, genre: 'Suç/Gizem', meta: '2010 · 110 dk', pitch: 'Babasının katilini yakalamak için tek gözlü bir şerif kiralayan 14 yaşındaki kararlı kızın yolculuğu.' },
+      { id: 'nf_120', title: 'Fargo', platform: 'Netflix', imdb: 8.1, genre: 'Suç/Gizem', meta: '1996 · 98 dk', pitch: 'Borç batağındaki araba satıcısının eşini kaçırtma planının karlar içinde kanlı bir kaosa dönüşmesi.' },
+      { id: 'nf_121', title: 'The Big Lebowski', platform: 'Netflix', imdb: 8.1, genre: 'Suç/Gizem', meta: '1998 · 117 dk', pitch: 'Adaşı olan milyonerle karıştırılan tembel bowling tutkunu Dude’un Los Angeles macerası.' },
+      { id: 'nf_122', title: 'O Brother, Where Art Thou?', platform: 'Netflix', imdb: 7.7, genre: 'Dram/Psikoloji', meta: '2000 · 107 dk', pitch: '1930’lar Mississippi’sinde zincirli mahkum grubundan kaçıp gömülü hazineyi arayan üç kaçak.' },
+      { id: 'nf_123', title: 'Barton Fink', platform: 'Netflix', imdb: 7.6, genre: 'Dram/Psikoloji', meta: '1991 · 116 dk', pitch: '1941 Hollywood’unda senaryo yazmaya çalışırken otel odasında tıkanan oyun yazarının kabusu.' },
+      { id: 'nf_124', title: 'Miller’s Crossing', platform: 'Netflix', imdb: 7.7, genre: 'Suç/Gizem', meta: '1990 · 115 dk', pitch: 'İçki yasağı döneminde iki rakip çete arasında kalan zeki sağ kolun sadakat ve ihanet oyunu.' },
+      { id: 'nf_125', title: 'Blood Simple', platform: 'Netflix', imdb: 7.5, genre: 'Gerilim', meta: '1984 · 99 dk', pitch: 'Aldatılan bir bar sahibinin eşini öldürmesi için kiraladığı dedektifin planı tersine çevirmesi.' },
+      { id: 'nf_126', title: 'Drive', platform: 'Netflix', imdb: 7.8, genre: 'Gerilim', meta: '2011 · 100 dk', pitch: 'Gündüzleri dublörlük geceleri kaçış şoförlüğü yapan sessiz adamın komşusunu korumak için savaşı.' },
+      { id: 'nf_127', title: 'The Place Beyond the Pines', platform: 'Netflix', imdb: 7.3, genre: 'Dram/Psikoloji', meta: '2012 · 140 dk', pitch: 'Motosiklet dublörü bir baba ile polis memurunun kararlarının oğullarının kaderini belirlemesi.' },
+      { id: 'nf_128', title: 'Blue Valentine', platform: 'Netflix', imdb: 7.3, genre: 'Dram/Psikoloji', meta: '2010 · 112 dk', pitch: 'Bir evliliğin tutku dolu başlangıcı ile yıllar sonraki tükenişini paralel kurguyla anlatan dram.' },
+      { id: 'nf_129', title: 'A Most Violent Year', platform: 'Netflix', imdb: 7.0, genre: 'Suç/Gizem', meta: '2014 · 125 dk', pitch: '1981 New York’unda suç ve yolsuzluk bataklığında işini temiz tutmaya çalışan yakıt şirketi sahibi.' },
+      { id: 'nf_130', title: 'Margin Call', platform: 'Netflix', imdb: 7.1, genre: 'Dram/Psikoloji', meta: '2011 · 107 dk', pitch: '2008 finans krizinin patlak verdiği gece bir yatırım bankasındaki kritik 24 saat.' },
+      { id: 'nf_131', title: 'The Big Short', platform: 'Netflix', imdb: 7.8, genre: 'Biyografi/Tarih', meta: '2015 · 130 dk', pitch: '2008 konut balonunun çökeceğini herkesten önce fark edip piyasanın karşısına bahis koyan dışlanmışlar.' },
+      { id: 'nf_132', title: 'Vice', platform: 'Netflix', imdb: 7.2, genre: 'Biyografi/Tarih', meta: '2018 · 132 dk', pitch: 'Dick Cheney’nin perde arkasından ABD’nin en güçlü başkan yardımcısına dönüşüm hikayesi.' },
+      { id: 'nf_133', title: 'Spotlight (NF)', platform: 'Netflix', imdb: 8.1, genre: 'Biyografi/Tarih', meta: '2015 · 129 dk', pitch: 'Boston Globe ekibinin şehirdeki en güçlü kurumlardan birinin örtbas ettiği skandalı ortaya çıkarması.' },
+      { id: 'nf_134', title: 'Dark Waters', platform: 'Netflix', imdb: 7.6, genre: 'Biyografi/Tarih', meta: '2019 · 126 dk', pitch: 'Dev bir kimya şirketinin içme sularını zehirlediğini kanıtlamak için kariyerini riske atan avukat.' },
+      { id: 'nf_135', title: 'Erin Brockovich', platform: 'Netflix', imdb: 7.4, genre: 'Biyografi/Tarih', meta: '2000 · 131 dk', pitch: 'Hukuk eğitimi olmayan bekar bir annenin dev enerji şirketine karşı açtığı tarihi çevre davası.' },
+      { id: 'nf_136', title: 'Michael Clayton', platform: 'Netflix', imdb: 7.2, genre: 'Gerilim', meta: '2007 · 119 dk', pitch: 'Büyük hukuk firmalarının kirli işlerini temizleyen avukatın vicdani bir kırılma yaşaması.' },
+      { id: 'nf_137', title: 'Nightmare Alley (NF)', platform: 'Netflix', imdb: 7.0, genre: 'Suç/Gizem', meta: '2021 · 150 dk', pitch: 'Karnaval dünyasından sosyete salonlarına uzanan hırslı bir manipülatörün karanlık düşüşü.' },
+      { id: 'nf_138', title: 'The Shape of Water', platform: 'Netflix', imdb: 7.3, genre: 'Bilim Kurgu', meta: '2017 · 123 dk', pitch: 'Soğuk Savaş dönemi gizli devlet laboratuvarında dilsiz bir temizlikçinin gizemli varlıkla bağı.' },
+      { id: 'nf_139', title: 'Pan’s Labyrinth', platform: 'Netflix', imdb: 8.2, genre: 'Dram/Psikoloji', meta: '2006 · 118 dk', pitch: '1944 İspanya’sında acımasız üvey babasından kaçan küçük kızın karanlık masal labirentine girişi.' },
+      { id: 'nf_140', title: 'The Devil’s Backbone', platform: 'Netflix', imdb: 7.4, genre: 'Gerilim', meta: '2001 · 106 dk', pitch: 'İspanya İç Savaşı sırasında avlusunda patlamamış bir bomba bulunan yetimhanedeki hayalet sırrı.' },
+      { id: 'nf_141', title: 'Cronos', platform: 'Netflix', imdb: 6.7, genre: 'Gerilim', meta: '1993 · 94 dk', pitch: 'Ölümsüzlük veren antik bir mekanizma bulan yaşlı antikacının kana susamışlığa sürüklenmesi.' },
+      { id: 'nf_142', title: 'Crimson Peak', platform: 'Netflix', imdb: 6.5, genre: 'Gerilim', meta: '2015 · 119 dk', pitch: 'Evlendiği gizemli aristokratın İngiltere’deki kan kırmızısı toprağa gömülü malikanesine taşınan yazar.' },
+      { id: 'nf_143', title: 'The Orphanage (El Orfanato)', platform: 'Netflix', imdb: 7.4, genre: 'Gerilim', meta: '2007 · 105 dk', pitch: 'Büyüdüğü yetimhaneyi yeniden açmak isteyen kadının oğlunun hayali arkadaşlarıyla kaybolması.' },
+      { id: 'nf_144', title: 'REC', platform: 'Netflix', imdb: 7.4, genre: 'Gerilim', meta: '2007 · 78 dk', pitch: 'İtfaiyecileri takip eden bir televizyon muhabirinin karantinaya alınan apartmandaki dehşet gecesi.' },
+      { id: 'nf_145', title: 'The Body (El Cuerpo)', platform: 'Netflix', imdb: 7.6, genre: 'Suç/Gizem', meta: '2012 · 112 dk', pitch: 'Morgdan kaybolan zengin bir iş kadınının cesedi ve şüpheli kocasının gece boyu süren sorgusu.' },
+      { id: 'nf_146', title: 'Julia’s Eyes', platform: 'Netflix', imdb: 6.7, genre: 'Gerilim', meta: '2010 · 118 dk', pitch: 'Görme yetisini hızla kaybederken ikiz kardeşinin intiharını araştıran kadının karanlıktaki takibi.' },
+      { id: 'nf_147', title: 'Sleep Tight (Mientras duermes)', platform: 'Netflix', imdb: 7.2, genre: 'Gerilim', meta: '2011 · 102 dk', pitch: 'Mutlu insanlara tahammül edemeyen bir apartman görevlisinin kiracısının hayatını gizlice zehirlemesi.' },
+      { id: 'nf_148', title: 'Timecrimes (Los cronocrímenes)', platform: 'Netflix', imdb: 7.1, genre: 'Bilim Kurgu', meta: '2007 · 92 dk', pitch: 'Ormanda gördüğü bir olay sonrası kendini birkaç saat geriye atan zaman makinesinde bulan adam.' },
+      { id: 'nf_149', title: 'Thesis (Tesis)', platform: 'Netflix', imdb: 7.4, genre: 'Gerilim', meta: '1996 · 125 dk', pitch: 'Şiddet üzerine tez hazırlayan sinema öğrencisinin üniversite arşivinde gerçek snuff kasetler bulması.' },
+      { id: 'nf_150', title: 'Open Your Eyes (Abre los ojos)', platform: 'Netflix', imdb: 7.7, genre: 'Bilim Kurgu', meta: '1997 · 119 dk', pitch: 'Kaza sonrası yüzü tanınmaz hale gelen zengin gencin rüya ile gerçeklik arasındaki sınırları yitirmesi.' },
+      { id: 'nf_151', title: 'The Sea Inside', platform: 'Netflix', imdb: 8.0, genre: 'Biyografi/Tarih', meta: '2004 · 126 dk', pitch: '30 yıl boyundan aşağısı felçli yaşayan Ramón Sampedro’nun onurlu ölüm hakkı mücadelesi.' },
+      { id: 'nf_152', title: 'Pain and Glory', platform: 'Netflix', imdb: 7.5, genre: 'Dram/Psikoloji', meta: '2019 · 113 dk', pitch: 'Pedro Almodóvar’dan fiziksel acılarla boğuşan yaşlı bir yönetmenin çocukluğu ve ilk aşklarıyla hesaplaşması.' },
+      { id: 'nf_153', title: 'Parallel Mothers', platform: 'Netflix', imdb: 7.1, genre: 'Dram/Psikoloji', meta: '2021 · 123 dk', pitch: 'Aynı hastane odasında doğum yapan iki bekar annenin hayatlarının beklenmedik bir sırla kesişmesi.' },
+      { id: 'nf_154', title: 'Talk to Her (Hable con ella)', platform: 'Netflix', imdb: 7.9, genre: 'Dram/Psikoloji', meta: '2002 · 112 dk', pitch: 'Komadaki iki kadının başucunda bekleyen iki erkeğin kurduğu sıra dışı dostluk.' },
+      { id: 'nf_155', title: 'Volver', platform: 'Netflix', imdb: 7.6, genre: 'Dram/Psikoloji', meta: '2006 · 121 dk', pitch: 'La Mancha’da üç kuşak kadının geçmişteki aile sırları ve hayaletlerle yüzleşmesi.' },
+      { id: 'nf_156', title: 'All About My Mother', platform: 'Netflix', imdb: 7.8, genre: 'Dram/Psikoloji', meta: '1999 · 101 dk', pitch: 'Oğlunu kazada kaybeden bir annenin çocuğunun hiç tanımadığı babasını bulmak için Barselona’ya gidişi.' },
+      { id: 'nf_157', title: 'The Skin I Live In', platform: 'Netflix', imdb: 7.6, genre: 'Gerilim', meta: '2011 · 120 dk', pitch: 'Eşini yangında kaybeden plastik cerrahın malikanesinde tuttuğu gizemli kadın üzerinde yaptığı deney.' },
+      { id: 'nf_158', title: 'Wild Tales (Relatos salvajes)', platform: 'Netflix', imdb: 8.1, genre: 'Gerilim', meta: '2014 · 122 dk', pitch: 'Günlük hayattaki adaletsizlikler karşısında kontrolünü kaybeden insanların altı kara mizah hikayesi.' },
+      { id: 'nf_159', title: 'The Secret in Their Eyes', platform: 'Netflix', imdb: 8.2, genre: 'Suç/Gizem', meta: '2009 · 129 dk', pitch: 'Emekli bir savcının 25 yıl önce çözülemeyen vahşi bir cinayeti roman yazarken yeniden açması.' },
+      { id: 'nf_160', title: 'Nine Queens (Nueve reinas)', platform: 'Netflix', imdb: 7.9, genre: 'Suç/Gizem', meta: '2000 · 114 dk', pitch: 'Buenos Aires sokaklarında iki dolandırıcının nadir pullarla bir koleksiyoneri kandırma planı.' },
+      { id: 'nf_161', title: 'Argentina, 1985', platform: 'Netflix', imdb: 7.6, genre: 'Biyografi/Tarih', meta: '2022 · 140 dk', pitch: 'Genç bir hukuk ekibinin Arjantin askeri cuntasının liderlerini sivil mahkemede yargılama cesareti.' },
+      { id: 'nf_162', title: 'City of God', platform: 'Netflix', imdb: 8.6, genre: 'Suç/Gizem', meta: '2002 · 130 dk', pitch: 'Rio de Janeiro’nun varoşlarında fotoğrafçı olmak isteyen bir gencin gözünden çete savaşları.' },
+      { id: 'nf_163', title: 'Elite Squad', platform: 'Netflix', imdb: 8.0, genre: 'Suç/Gizem', meta: '2007 · 115 dk', pitch: 'Rio özel polis birimi BOPE komutanının yolsuzluk ve uyuşturucu kartelleri arasındaki savaşı.' },
+      { id: 'nf_164', title: 'The Motorcycle Diaries', platform: 'Netflix', imdb: 7.7, genre: 'Biyografi/Tarih', meta: '2004 · 126 dk', pitch: 'Genç Ernesto Guevara ve arkadaşının külüstür motosikletle Güney Amerika’yı boydan boya geçmesi.' },
+      { id: 'nf_165', title: 'Amores Perros', platform: 'Netflix', imdb: 8.1, genre: 'Dram/Psikoloji', meta: '2000 · 154 dk', pitch: 'Meksiko City’de şiddetli bir trafik kazasının birbirine bağladığı üç farklı hayat.' },
+      { id: 'nf_166', title: 'Y Tu Mamá También', platform: 'Netflix', imdb: 7.7, genre: 'Dram/Psikoloji', meta: '2001 · 106 dk', pitch: 'İki genç arkadaş ve olgun bir kadının gizli bir plajı bulmak için çıktıkları özgürlük yolculuğu.' },
+      { id: 'nf_167', title: 'Babel', platform: 'Netflix', imdb: 7.5, genre: 'Dram/Psikoloji', meta: '2006 · 143 dk', pitch: 'Fas çölünde ateşlenen tek bir tüfeğin dört farklı kıtadaki ailelerin kaderini sarsması.' },
+      { id: 'nf_168', title: '21 Grams', platform: 'Netflix', imdb: 7.6, genre: 'Dram/Psikoloji', meta: '2003 · 124 dk', pitch: 'Ölümcül bir kaza ve kalp nakli etrafında kenetlenen üç yabancının kefaret arayışı.' },
+      { id: 'nf_169', title: 'Biutiful', platform: 'Netflix', imdb: 7.4, genre: 'Dram/Psikoloji', meta: '2010 · 148 dk', pitch: 'Barselona’nın yeraltı dünyasında yaşayan hasta bir babanın çocuklarına temiz bir gelecek bırakma çabası.' },
+      { id: 'nf_170', title: 'Birdman', platform: 'Netflix', imdb: 7.7, genre: 'Dram/Psikoloji', meta: '2014 · 119 dk', pitch: 'Eski bir süper kahraman oyuncusunun Broadway oyunuyla sanatçı saygınlığını geri kazanma savaşı.' },
+      { id: 'nf_171', title: 'The Revenant', platform: 'Netflix', imdb: 8.0, genre: 'Biyografi/Tarih', meta: '2015 · 156 dk', pitch: 'Ayı saldırısı sonrası ölüme terk edilen avcı Hugh Glass’ın dondurucu vahşi doğada intikam yürüyüşü.' },
+      { id: 'nf_172', title: 'Bardo', platform: 'Netflix', imdb: 6.7, genre: 'Dram/Psikoloji', meta: '2022 · 159 dk', pitch: 'Ünlü bir Meksikalı belgeselcinin memleketine dönüşünde bellek, kimlik ve başarıyla yüzleşmesi.' },
+      { id: 'nf_173', title: 'Oldboy', platform: 'Netflix', imdb: 8.3, genre: 'Gerilim', meta: '2003 · 120 dk', pitch: '15 yıl boyunca hiçbir sebep bilmeden bir odada hapsedilen adamın serbest kalınca başlattığı intikam.' },
+      { id: 'nf_174', title: 'Memories of Murder', platform: 'Netflix', imdb: 8.1, genre: 'Suç/Gizem', meta: '2003 · 131 dk', pitch: '1986 Güney Kore’sinde ülkenin ilk seri katilini yakalamaya çalışan taşra dedektiflerinin çaresizliği.' },
+      { id: 'nf_175', title: 'The Handmaiden', platform: 'Netflix', imdb: 8.1, genre: 'Gerilim', meta: '2016 · 145 dk', pitch: '1930’lar Kore’sinde zengin bir Japon varisi dolandırmak için hizmetçi olarak işe giren yankesici.' },
+      { id: 'nf_176', title: 'Decision to Leave', platform: 'Netflix', imdb: 7.3, genre: 'Suç/Gizem', meta: '2022 · 139 dk', pitch: 'Dağdan düşerek ölen adamın gizemli eşine aşık olan uykusuz dedektifin saplantılı soruşturması.' },
+      { id: 'nf_177', title: 'Burning', platform: 'Netflix', imdb: 7.5, genre: 'Suç/Gizem', meta: '2018 · 148 dk', pitch: 'Genç bir yazarın eski arkadaşının gizemli ve zengin yeni sevgilisinden şüphelenmesiyle büyüyen gerilim.' },
+      { id: 'nf_178', title: 'Train to Busan', platform: 'Netflix', imdb: 7.6, genre: 'Gerilim', meta: '2016 · 118 dk', pitch: 'Zombi salgını sırasında Seul’den Busan’a giden hızlı trende kızını korumaya çalışan baba.' },
+      { id: 'nf_179', title: 'The Wailing', platform: 'Netflix', imdb: 7.4, genre: 'Gerilim', meta: '2016 · 156 dk', pitch: 'Uzak bir Kore köyüne gizemli bir yabancının gelmesiyle başlayan salgını araştıran polis.' },
+      { id: 'nf_180', title: 'I Saw the Devil', platform: 'Netflix', imdb: 7.8, genre: 'Gerilim', meta: '2010 · 144 dk', pitch: 'Nişanlısını öldüren psikopatı yakalayıp tekrar serbest bırakarak ona işkence eden gizli ajan.' },
+      { id: 'nf_181', title: 'The Chaser', platform: 'Netflix', imdb: 7.8, genre: 'Gerilim', meta: '2008 · 125 dk', pitch: 'Eski bir dedektifin kaybolan kadınlarını seri katilin elinden kurtarmak için gece boyu süren takibi.' },
+      { id: 'nf_182', title: 'A Taxi Driver', platform: 'Netflix', imdb: 7.9, genre: 'Biyografi/Tarih', meta: '2017 · 137 dk', pitch: '1980 Gwangju ayaklanmasını dünyaya duyurmak isteyen Alman gazeteciyi taşıyan Seullü taksici.' },
+      { id: 'nf_183', title: 'The Man from Nowhere', platform: 'Netflix', imdb: 7.7, genre: 'Gerilim', meta: '2010 · 119 dk', pitch: 'Sessiz bir rehine dükkanı sahibinin kaçırılan küçük komşusunu kurtarmak için mafyayı dağıtması.' },
+      { id: 'nf_184', title: 'Shoplifters', platform: 'Netflix', imdb: 7.9, genre: 'Dram/Psikoloji', meta: '2018 · 121 dk', pitch: 'Tokyo’da küçük hırsızlıklarla geçinen yoksul bir ailenin soğukta buldukları küçük kızı sahiplenmesi.' },
+      { id: 'nf_185', title: 'Monster (Kaibutsu)', platform: 'Netflix', imdb: 7.8, genre: 'Dram/Psikoloji', meta: '2023 · 126 dk', pitch: 'Okulda yaşanan bir olayı anne, öğretmen ve iki çocuğun gözünden üç farklı açıdan anlatan başyapıt.' },
+      { id: 'nf_186', title: 'Like Father, Like Son', platform: 'Netflix', imdb: 7.8, genre: 'Dram/Psikoloji', meta: '2013 · 121 dk', pitch: 'Altı yıl sonra hastanede bebeklerinin karıştığını öğrenen iki farklı sınıftan ailenin zor kararı.' },
+      { id: 'nf_187', title: 'Departures', platform: 'Netflix', imdb: 8.0, genre: 'Dram/Psikoloji', meta: '2008 · 130 dk', pitch: 'İşsiz kalan bir çellistin geleneksel Japon cenaze hazırlama sanatında hayatın anlamını bulması.' },
+      { id: 'nf_188', title: 'Spirited Away', platform: 'Netflix', imdb: 8.6, genre: 'Dram/Psikoloji', meta: '2001 · 125 dk', pitch: 'Ailesi domuza dönüşen 10 yaşındaki Chihiro’nun ruhlar dünyasındaki hamamda çalışarak onları kurtarması.' },
+      { id: 'nf_189', title: 'Princess Mononoke', platform: 'Netflix', imdb: 8.3, genre: 'Dram/Psikoloji', meta: '1997 · 134 dk', pitch: 'Sanayileşen demir kasabası ile orman tanrıları arasındaki savaşta barış arayan genç savaşçı.' },
+      { id: 'nf_190', title: 'Grave of the Fireflies', platform: 'Netflix', imdb: 8.5, genre: 'Biyografi/Tarih', meta: '1988 · 89 dk', pitch: 'II. Dünya Savaşı’nın sonunda bombalanan Japonya’da iki kardeşin hayatta kalma dramı.' },
+      { id: 'nf_191', title: 'Howl’s Moving Castle', platform: 'Netflix', imdb: 8.2, genre: 'Bilim Kurgu', meta: '2004 · 119 dk', pitch: 'Cadı tarafından yaşlı bir kadına dönüştürülen şapkacının yürüyen şatodaki büyücüyle macerası.' },
+      { id: 'nf_192', title: 'My Neighbor Totoro', platform: 'Netflix', imdb: 8.1, genre: 'Dram/Psikoloji', meta: '1988 · 86 dk', pitch: 'Kırsala taşınan iki küçük kız kardeşin ormanın nazik koruyucu ruhu Totoro ile tanışması.' },
+      { id: 'nf_193', title: 'Nausicaä of the Valley of the Wind', platform: 'Netflix', imdb: 8.0, genre: 'Bilim Kurgu', meta: '1984 · 117 dk', pitch: 'Zehirli ormanlarla kaplı kıyamet sonrası dünyada insanlarla doğayı uzlaştırmaya çalışan prenses.' },
+      { id: 'nf_194', title: 'Castle in the Sky', platform: 'Netflix', imdb: 8.0, genre: 'Bilim Kurgu', meta: '1986 · 125 dk', pitch: 'Gökyüzünde süzülen efsanevi Laputa adasını hava korsanlarından önce bulmaya çalışan iki çocuk.' },
+      { id: 'nf_195', title: 'The Wind Rises', platform: 'Netflix', imdb: 7.8, genre: 'Biyografi/Tarih', meta: '2013 · 126 dk', pitch: 'Uçak tasarımcısı Jiro Horikoshi’nin uçma tutkusunun savaş makinesine dönüşmesinin trajedisi.' },
+      { id: 'nf_196', title: 'The Tale of the Princess Kaguya', platform: 'Netflix', imdb: 8.0, genre: 'Dram/Psikoloji', meta: '2013 · 137 dk', pitch: 'Bambu sapının içinde bulunan minik kızın saray kuralları içinde doğasına özlem duyması.' },
+      { id: 'nf_197', title: 'Porco Rosso', platform: 'Netflix', imdb: 7.7, genre: 'Biyografi/Tarih', meta: '1992 · 94 dk', pitch: 'Lanet sonucu domuz yüzüne sahip olan I. Dünya Savaşı pilotunun Adriyatik’te hava korsanlarıyla savaşı.' },
+      { id: 'nf_198', title: 'Kiki’s Delivery Service', platform: 'Netflix', imdb: 7.8, genre: 'Dram/Psikoloji', meta: '1989 · 103 dk', pitch: '13 yaşındaki genç cadının sahil kasabasında süpürgesiyle kuryelik yaparak büyümesi.' },
+      { id: 'nf_199', title: 'Whisper of the Heart', platform: 'Netflix', imdb: 7.8, genre: 'Dram/Psikoloji', meta: '1995 · 111 dk', pitch: 'Kütüphane kartlarında hep aynı ismi gören kitap kurdu kızın keman yapımcısı olmak isteyen gençle bağı.' },
+      { id: 'nf_200', title: 'Akira', platform: 'Netflix', imdb: 8.0, genre: 'Bilim Kurgu', meta: '1988 · 124 dk', pitch: '2019 Neo-Tokyo’sunda gizli hükümet deneyleri sonucu telekinetik güçler kazanan motosiklet çetesi üyesi.' },
+      { id: 'nf_201', title: 'Ghost in the Shell', platform: 'Netflix', imdb: 7.9, genre: 'Bilim Kurgu', meta: '1995 · 83 dk', pitch: '2029 yılında sibernetik bir polisin bilinç ve kimlik sınırlarını sorgulatan gizemli hacker avı.' },
+      { id: 'nf_202', title: 'Paprika', platform: 'Netflix', imdb: 7.7, genre: 'Bilim Kurgu', meta: '2006 · 90 dk', pitch: 'Terapistlerin hastaların rüyalarına girmesini sağlayan cihaz çalınınca rüya ile gerçeğin çarpışması.' },
+      { id: 'nf_203', title: 'Perfect Blue', platform: 'Netflix', imdb: 8.0, genre: 'Gerilim', meta: '1997 · 81 dk', pitch: 'Oyunculuğa geçen pop yıldızının saplantılı bir takipçi ve parçalanan gerçeklik algısıyla savaşı.' },
+      { id: 'nf_204', title: 'Your Name (Kimi no Na wa)', platform: 'Netflix', imdb: 8.4, genre: 'Bilim Kurgu', meta: '2016 · 106 dk', pitch: 'Bedenleri gizemli şekilde yer değiştiren kırsaldaki bir kız ile Tokyolu bir gencin zamana karşı buluşması.' },
+      { id: 'nf_205', title: 'A Silent Voice', platform: 'Netflix', imdb: 8.1, genre: 'Dram/Psikoloji', meta: '2016 · 130 dk', pitch: 'İlkokulda zorbalık yaptığı işitme engelli kızdan yıllar sonra af dilemeye çalışan gencin kefareti.' },
+      { id: 'nf_206', title: 'The Boy and the Heron', platform: 'Netflix', imdb: 7.4, genre: 'Dram/Psikoloji', meta: '2023 · 124 dk', pitch: 'Savaşta annesini kaybeden çocuğun konuşan bir balıkçıl kuşunun peşinden fantastik dünyaya geçişi.' },
+      { id: 'nf_207', title: 'Suzume', platform: 'Netflix', imdb: 7.6, genre: 'Bilim Kurgu', meta: '2022 · 122 dk', pitch: 'Japonya genelinde felaketlere yol açan gizemli kapıları kapatmak için yola çıkan genç kız.' },
+      { id: 'nf_208', title: 'Wolfwalkers', platform: 'Netflix', imdb: 8.0, genre: 'Dram/Psikoloji', meta: '2020 · 103 dk', pitch: '1650 İrlanda’sında kurt avcısı babasına yardım eden kızın uyuduğunda kurda dönüşen bir kızla dostluğu.' },
+      { id: 'nf_209', title: 'Song of the Sea', platform: 'Netflix', imdb: 8.0, genre: 'Dram/Psikoloji', meta: '2014 · 93 dk', pitch: 'Deniz perisi soyundan gelen küçük kız kardeşini kurtarmak için yola çıkan çocuğun Kelt masalı.' },
+      { id: 'nf_210', title: 'The Breadwinner', platform: 'Netflix', imdb: 7.7, genre: 'Dram/Psikoloji', meta: '2017 · 94 dk', pitch: 'Taliban yönetimindeki Kabil’de tutuklanan babasına bakabilmek için erkek kılığına giren kız.' },
+      { id: 'nf_211', title: 'I Lost My Body', platform: 'Netflix', imdb: 7.5, genre: 'Dram/Psikoloji', meta: '2019 · 81 dk', pitch: 'Paris laboratuvarından kaçan kesik bir elin sahibini bulmak için şehirde verdiği hayatta kalma savaşı.' },
+      { id: 'nf_212', title: 'My Life as a Zucchini', platform: 'Netflix', imdb: 7.8, genre: 'Dram/Psikoloji', meta: '2016 · 70 dk', pitch: 'Annesini kaybettikten sonra yetimhaneye yerleştirilen çocuğun güven ve dostluğu yeniden öğrenmesi.' },
+      { id: 'nf_213', title: 'The Red Turtle', platform: 'Netflix', imdb: 7.5, genre: 'Dram/Psikoloji', meta: '2016 · 80 dk', pitch: 'Issız bir adada mahsur kalan adamın kaçış salını sürekli parçalayan dev kırmızı kaplumbağayla bağı.' },
+      { id: 'nf_214', title: 'Loving Vincent', platform: 'Netflix', imdb: 7.8, genre: 'Biyografi/Tarih', meta: '2017 · 94 dk', pitch: 'Tamamı yağlı boya tablolarla canlandırılan, Vincent van Gogh’un son günlerini araştıran film.' },
+      { id: 'nf_215', title: 'Flee', platform: 'Netflix', imdb: 7.9, genre: 'Biyografi/Tarih', meta: '2021 · 89 dk', pitch: 'Afganistan’dan çocuk yaşta kaçan bir akademisyenin yıllarca sakladığı mülteci yolculuğu.' },
+      { id: 'nf_216', title: 'Persepolis', platform: 'Netflix', imdb: 8.0, genre: 'Biyografi/Tarih', meta: '2007 · 96 dk', pitch: 'İran İslam Devrimi sırasında büyüyen asi Marjane’nin Tahran’dan Avrupa’ya uzanan özgürlük arayışı.' },
+      { id: 'nf_217', title: 'Waltz with Bashir', platform: 'Netflix', imdb: 8.0, genre: 'Biyografi/Tarih', meta: '2008 · 90 dk', pitch: '1982 Lübnan Savaşı’na katılan bir askerin zihninden silinen anıları geri çağırma çabası.' },
+      { id: 'nf_218', title: 'The Illusionist (L’Illusionniste)', platform: 'Netflix', imdb: 7.5, genre: 'Dram/Psikoloji', meta: '2010 · 80 dk', pitch: '1950’ler İskoçya’sında yaşlı bir Fransız sihirbazın gösterilerini gerçek sanan genç kızla dostluğu.' },
+      { id: 'nf_219', title: 'The Triplets of Belleville', platform: 'Netflix', imdb: 7.7, genre: 'Dram/Psikoloji', meta: '2003 · 80 dk', pitch: 'Fransa Bisiklet Turu’nda kaçırılan torununu kurtarmak için okyanusu aşan büyükannenin macerası.' },
+      { id: 'nf_220', title: 'Ernest & Celestine', platform: 'Netflix', imdb: 7.8, genre: 'Dram/Psikoloji', meta: '2012 · 80 dk', pitch: 'Ayılar ve farelerin düşman olduğu dünyada bir ayı ile küçük bir farenin kurduğu sıcak dostluk.' },
+      { id: 'nf_221', title: 'Another Earth', platform: 'Netflix', imdb: 6.9, genre: 'Bilim Kurgu', meta: '2011 · 92 dk', pitch: 'Gökyüzünde Dünya’nın ikizi bir gezegen belirdiği gece trajik bir kazaya sebep olan kadının kefareti.' },
+      { id: 'nf_222', title: 'Sound of My Voice', platform: 'Netflix', imdb: 6.6, genre: 'Bilim Kurgu', meta: '2011 · 85 dk', pitch: 'Gelecekten geldiğini iddia eden bir tarikat liderini ifşa etmek için gruba sızan iki gazeteci.' },
+      { id: 'nf_223', title: 'The East', platform: 'Netflix', imdb: 6.8, genre: 'Gerilim', meta: '2013 · 116 dk', pitch: 'Büyük şirketleri hedef alan eko-anarşist bir örgüte sızan özel istihbarat ajanının taraf değiştirmesi.' },
+      { id: 'nf_224', title: 'Coherence', platform: 'Netflix', imdb: 7.2, genre: 'Bilim Kurgu', meta: '2013 · 89 dk', pitch: 'Bir kuyruklu yıldızın geçtiği gece akşam yemeğinde toplanan arkadaşların paralel evrenlerle karşılaşması.' },
+      { id: 'nf_225', title: 'The Invitation', platform: 'Netflix', imdb: 6.6, genre: 'Gerilim', meta: '2015 · 100 dk', pitch: 'Eski eşinin yeni sevgilisiyle verdiği akşam yemeğine katılan adamın evdeki tekinsiz atmosferi sezmesi.' },
+      { id: 'nf_226', title: 'Green Room', platform: 'Netflix', imdb: 7.0, genre: 'Gerilim', meta: '2015 · 95 dk', pitch: 'Ormanın ortasındaki bir kulüpte cinayete tanık olan punk grubunun kulis odasında hayatta kalma savaşı.' },
+      { id: 'nf_227', title: 'Blue Ruin', platform: 'Netflix', imdb: 7.1, genre: 'Gerilim', meta: '2013 · 90 dk', pitch: 'Kumsalda arabasında yaşayan sessiz bir adamın ailesini yok eden katil serbest kalınca intikama kalkışması.' },
+      { id: 'nf_228', title: 'It Follows', platform: 'Netflix', imdb: 6.8, genre: 'Gerilim', meta: '2014 · 100 dk', pitch: 'Bulaşıcı bir lanet nedeniyle sürekli yürüyerek kendisini takip eden varlıktan kaçan genç kadın.' },
+      { id: 'nf_229', title: 'The Babadook', platform: 'Netflix', imdb: 6.8, genre: 'Gerilim', meta: '2014 · 94 dk', pitch: 'Eşini kaybeden bir anne ile oğlunun evde buldukları gizemli çocuk kitabıyla bastırılmış yasın canlanması.' },
+      { id: 'nf_230', title: 'The Witch', platform: 'Netflix', imdb: 7.0, genre: 'Gerilim', meta: '2015 · 92 dk', pitch: '1630 New England’ında orman kıyısına sürülen dindar ailenin paranoya ve büyücülükle dağılması.' },
+      { id: 'nf_231', title: 'The Lighthouse', platform: 'Netflix', imdb: 7.4, genre: 'Dram/Psikoloji', meta: '2019 · 109 dk', pitch: '1890’larda ıssız bir adadaki deniz fenerinde mahsur kalan iki bekçinin deliliğe sürüklenmesi.' },
+      { id: 'nf_232', title: 'The Northman', platform: 'Netflix', imdb: 7.0, genre: 'Biyografi/Tarih', meta: '2022 · 137 dk', pitch: 'Babasının öldürülmesine tanık olan Viking prensinin yıllar sonra İzlanda’da aldığı kanlı intikam.' },
+      { id: 'nf_233', title: 'Midsommar', platform: 'Netflix', imdb: 7.1, genre: 'Gerilim', meta: '2019 · 148 dk', pitch: 'İsveç’te 90 yılda bir düzenlenen yaz gündönümü festivaline katılan çiftin gün ışığındaki kabusu.' },
+      { id: 'nf_234', title: 'Hereditary', platform: 'Netflix', imdb: 7.3, genre: 'Gerilim', meta: '2018 · 127 dk', pitch: 'Büyükannelerinin ölümünün ardından aile soyuna işlemiş karanlık bir mirasla yüzleşen Graham ailesi.' },
+      { id: 'nf_235', title: 'Uncut Gems (Director Cut)', platform: 'Netflix', imdb: 7.4, genre: 'Gerilim', meta: '2019 · 135 dk', pitch: 'Nadir bir Etiyopya opal taşı üzerine tüm hayatını bahse yatıran New Yorklu kuyumcunun gerilimi.' },
+      { id: 'nf_236', title: 'Good Time', platform: 'Netflix', imdb: 7.3, genre: 'Suç/Gizem', meta: '2017 · 101 dk', pitch: 'Başarısız banka soygunu sonrası yakalanan zihinsel engelli kardeşini kurtarmak için tek gecelik yarış.' },
+      { id: 'nf_237', title: 'The Florida Project', platform: 'Netflix', imdb: 7.6, genre: 'Dram/Psikoloji', meta: '2017 · 111 dk', pitch: 'Disney World’ün hemen yanındaki ucuz bir motelde yaşayan küçük kızın gözünden yoksulluk ve masumiyet.' },
+      { id: 'nf_238', title: 'Red Rocket', platform: 'Netflix', imdb: 7.1, genre: 'Dram/Psikoloji', meta: '2021 · 130 dk', pitch: 'Beş parasız halde Teksas’taki eski eşinin yanına dönen manipülatif bir adamın hayatta kalma oyunu.' },
+      { id: 'nf_239', title: 'Tangerine', platform: 'Netflix', imdb: 7.1, genre: 'Dram/Psikoloji', meta: '2015 · 88 dk', pitch: 'Noel arifesinde Los Angeles sokaklarında kendisini aldatan sevgilisini arayan iki yakın arkadaş.' },
+      { id: 'nf_240', title: 'Moonlight', platform: 'Netflix', imdb: 7.4, genre: 'Dram/Psikoloji', meta: '2016 · 111 dk', pitch: 'Miami’de büyüyen genç bir adamın çocukluk, ergenlik ve yetişkinlik evrelerinde kimliğini bulması.' },
+      { id: 'nf_241', title: 'If Beale Street Could Talk', platform: 'Netflix', imdb: 7.1, genre: 'Dram/Psikoloji', meta: '2018 · 119 dk', pitch: '1970’ler Harlem’inde haksız yere hapse atılan nişanlısının masumiyetini kanıtlamaya çalışan hamile kadın.' },
+      { id: 'nf_242', title: 'Room', platform: 'Netflix', imdb: 8.1, genre: 'Dram/Psikoloji', meta: '2015 · 118 dk', pitch: 'Yedi yıl boyunca tek bir odada tutulan anne ile 5 yaşındaki oğlunun özgürlük sonrası dünyaya uyumu.' },
+      { id: 'nf_243', title: 'Short Term 12', platform: 'Netflix', imdb: 7.9, genre: 'Dram/Psikoloji', meta: '2013 · 96 dk', pitch: 'Risk altındaki gençlerin kaldığı bir bakımevinde çalışan kadının kendi geçmiş travmalarıyla yüzleşmesi.' },
+      { id: 'nf_244', title: 'The Farewell', platform: 'Netflix', imdb: 7.5, genre: 'Dram/Psikoloji', meta: '2019 · 100 dk', pitch: 'Ölümcül hastalığını büyükannelerinden gizlemek için sahte bir düğün bahanesiyle Çin’de toplanan aile.' },
+      { id: 'nf_245', title: 'Minari', platform: 'Netflix', imdb: 7.4, genre: 'Dram/Psikoloji', meta: '2020 · 115 dk', pitch: '1980’lerde Amerikan rüyası için Arkansas’ta çiftlik kuran Koreli göçmen ailenin direnci.' },
+      { id: 'nf_246', title: 'Sound of Metal', platform: 'Netflix', imdb: 7.7, genre: 'Dram/Psikoloji', meta: '2019 · 120 dk', pitch: 'Turne sırasında işitme yetisini aniden kaybeden heavy metal davulcusunun sessizliği kabullenişi.' },
+      { id: 'nf_247', title: 'C’mon C’mon', platform: 'Netflix', imdb: 7.4, genre: 'Dram/Psikoloji', meta: '2021 · 109 dk', pitch: 'Radyo gazetecisi bir amcanın 9 yaşındaki yeğeniyle birlikte şehirler arası çıktığı duygusal yolculuk.' },
+      { id: 'nf_248', title: '20th Century Women', platform: 'Netflix', imdb: 7.3, genre: 'Dram/Psikoloji', meta: '2016 · 119 dk', pitch: '1979 California’sında bekar bir annenin ergenlikteki oğlunu yetiştirmek için iki kadından yardım istemesi.' },
+      { id: 'nf_249', title: 'Beginners', platform: 'Netflix', imdb: 7.2, genre: 'Dram/Psikoloji', meta: '2010 · 105 dk', pitch: '75 yaşındaki babasının kanser olduğunu ve hayatını yeniden kurmak istediğini öğrenen adam.' },
+      { id: 'nf_250', title: 'Paterson', platform: 'Netflix', imdb: 7.3, genre: 'Dram/Psikoloji', meta: '2016 · 118 dk', pitch: 'New Jersey’de otobüs şoförlüğü yaparken boş vakitlerinde şiirler yazan adamın sakin bir haftası.' },
+
+      // === HBO MAX / BLUTV TÜRKİYE (251 - 500) ===
+      { id: 'hbo_1', title: 'Dune: Part Two', platform: 'HBO Max', imdb: 8.5, genre: 'Bilim Kurgu', meta: '2024 · 166 dk', pitch: 'Paul Atreides’in Fremen halkıyla birleşerek ailesini yok edenlere karşı başlattığı destansı yükseliş.' },
+      { id: 'hbo_2', title: 'Oppenheimer', platform: 'HBO Max', imdb: 8.3, genre: 'Biyografi/Tarih', meta: '2023 · 180 dk', pitch: 'Atom bombasının yaratıcısı J. Robert Oppenheimer’ın bilimsel zaferi ile vicdani ve politik yıkımı.' },
+      { id: 'hbo_3', title: 'The Batman', platform: 'HBO Max', imdb: 7.8, genre: 'Suç/Gizem', meta: '2022 · 176 dk', pitch: 'Gotham’daki yozlaşmayı deşifre eden Riddler’ın izini süren dedektif odaklı karanlık Batman yorumu.' },
+      { id: 'hbo_4', title: 'Prisoners', platform: 'HBO Max', imdb: 8.1, genre: 'Gerilim', meta: '2013 · 153 dk', pitch: 'Kızı kaçırılan bir babanın adaleti kendi elleriyle aramasıyla ahlaki sınırların çöküşü.' },
+      { id: 'hbo_5', title: 'The Banshees of Inisherin', platform: 'HBO Max', imdb: 7.7, genre: 'Dram/Psikoloji', meta: '2022 · 114 dk', pitch: 'İrlanda’nın ücra bir adasında ömür boyu dost olan iki adamdan birinin arkadaşlığı aniden bitirmesi.' },
+      { id: 'hbo_6', title: 'No Country for Old Men', platform: 'HBO Max', imdb: 8.2, genre: 'Gerilim', meta: '2007 · 122 dk', pitch: 'Çölde uyuşturucu parası bulan bir avcı ve peşindeki durdurulamaz tetikçi Anton Chigurh.' },
+      { id: 'hbo_7', title: 'The Prestige', platform: 'HBO Max', imdb: 8.5, genre: 'Suç/Gizem', meta: '2006 · 130 dk', pitch: '19. yüzyıl Londra’sında iki rakip illüzyonistin birbirini alt etmek için her şeylerini feda etmesi.' },
+      { id: 'hbo_8', title: 'Joker', platform: 'HBO Max', imdb: 8.4, genre: 'Dram/Psikoloji', meta: '2019 · 122 dk', pitch: 'Toplum tarafından dışlanan başarısız bir komedyenin Gotham’da kaosun sembolüne dönüşümü.' },
+      { id: 'hbo_9', title: 'Parasite', platform: 'HBO Max', imdb: 8.5, genre: 'Gerilim', meta: '2019 · 132 dk', pitch: 'Yoksul Kim ailesinin zengin Park ailesinin hayatına adım adım sızmasıyla patlak veren sınıf çatışması.' },
+      { id: 'hbo_10', title: 'Interstellar', platform: 'HBO Max', imdb: 8.7, genre: 'Bilim Kurgu', meta: '2014 · 169 dk', pitch: 'İnsanlığa yeni bir yuva bulmak için solucan deliğinden geçen bir astronotun zaman ve sevgi sınavı.' },
+      { id: 'hbo_11', title: 'There Will Be Blood', platform: 'HBO Max', imdb: 8.2, genre: 'Dram/Psikoloji', meta: '2007 · 158 dk', pitch: '20. yüzyıl başında petrol hırsıyla insanlığını kaybeden Daniel Plainview’un yükselişi.' },
+      { id: 'hbo_12', title: 'Mad Max: Fury Road', platform: 'HBO Max', imdb: 8.1, genre: 'Bilim Kurgu', meta: '2015 · 120 dk', pitch: 'Kıyamet sonrası çorak topraklarda tiran Immortan Joe’dan kaçan Furiosa ve Max’in kesintisiz takibi.' },
+      { id: 'hbo_13', title: 'The Zone of Interest', platform: 'HBO Max', imdb: 7.4, genre: 'Biyografi/Tarih', meta: '2023 · 105 dk', pitch: 'Auschwitz kampının hemen duvarı dibindeki bahçeli evlerinde sıradan bir hayat süren komutan ailesi.' },
+      { id: 'hbo_14', title: 'Tenet', platform: 'HBO Max', imdb: 7.3, genre: 'Bilim Kurgu', meta: '2020 · 150 dk', pitch: 'Zaman akışının tersine çevrildiği casusluk dünyasında III. Dünya Savaşı’nı önleme operasyonu.' },
+      { id: 'hbo_15', title: 'Anatomy of a Fall', platform: 'HBO Max', imdb: 7.7, genre: 'Suç/Gizem', meta: '2023 · 151 dk', pitch: 'Alplerdeki dağ evinden düşerek ölen kocasının cinayetiyle yargılanan yazarın evlilik otopsisi.' },
+      { id: 'hbo_16', title: 'Drive My Car', platform: 'HBO Max', imdb: 7.5, genre: 'Dram/Psikoloji', meta: '2021 · 179 dk', pitch: 'Eşini kaybeden bir tiyatro yönetmeni ile sessiz şoförü arasında uzun yolculuklarda kurulan bağ.' },
+      { id: 'hbo_17', title: 'Inception', platform: 'HBO Max', imdb: 8.8, genre: 'Bilim Kurgu', meta: '2010 · 148 dk', pitch: 'Rüyaların içine girerek bilinçaltına fikir yerleştirmeye çalışan ekibin katmanlı zihin soygunu.' },
+      { id: 'hbo_18', title: 'The Departed', platform: 'HBO Max', imdb: 8.5, genre: 'Suç/Gizem', meta: '2006 · 151 dk', pitch: 'Boston mafyasına sızan gizli polis ile polis teşkilatına sızan mafya köstebeğinin kedi-fare oyunu.' },
+      { id: 'hbo_19', title: 'Se7en', platform: 'HBO Max', imdb: 8.6, genre: 'Suç/Gizem', meta: '1995 · 127 dk', pitch: 'Yedi ölümcül günahı işleyenleri cinayetlerle cezalandıran katilin peşindeki iki dedektif.' },
+      { id: 'hbo_20', title: 'Dune: Part One', platform: 'HBO Max', imdb: 8.0, genre: 'Bilim Kurgu', meta: '2021 · 155 dk', pitch: 'Evrenin en değerli maddesine ev sahipliği yapan çöl gezegeni Arrakis’e atanan Atreides hanedanı.' },
+      { id: 'hbo_21', title: 'The Dark Knight', platform: 'HBO Max', imdb: 9.0, genre: 'Suç/Gizem', meta: '2008 · 152 dk', pitch: 'Joker’in Gotham’ı ahlaki kaosa sürüklemesiyle Batman’in kendi ilkeleriyle yüzleşmesi.' },
+      { id: 'hbo_22', title: 'Goodfellas', platform: 'HBO Max', imdb: 8.7, genre: 'Suç/Gizem', meta: '1990 · 145 dk', pitch: 'Henry Hill’in New York İtalyan mafyasındaki yükselişinin ve paranoya dolu çöküşünün gerçek hikayesi.' },
+      { id: 'hbo_23', title: 'The Shawshank Redemption', platform: 'HBO Max', imdb: 9.3, genre: 'Dram/Psikoloji', meta: '1994 · 142 dk', pitch: 'Haksız yere hüküm giyen bir bankacının Shawshank Hapishanesi’nde umut ve sabırla ördüğü özgürlük.' },
+      { id: 'hbo_24', title: 'Memento', platform: 'HBO Max', imdb: 8.4, genre: 'Suç/Gizem', meta: '2000 · 113 dk', pitch: 'Kısa süreli hafıza kaybı yaşayan bir adamın eşinin katilini dövmeler ve polaroidlerle araması.' },
+      { id: 'hbo_25', title: 'Dunkirk', platform: 'HBO Max', imdb: 7.8, genre: 'Biyografi/Tarih', meta: '2017 · 106 dk', pitch: 'Kara, deniz ve hava perspektiflerinin iç içe geçtiği II. Dünya Savaşı tahliye mucizesi.' },
+      { id: 'hbo_26', title: 'Spotlight (HBO)', platform: 'HBO Max', imdb: 8.1, genre: 'Biyografi/Tarih', meta: '2015 · 129 dk', pitch: 'Boston Globe araştırmacı gazetecilik ekibinin kilise içindeki sistematik istismarı ortaya çıkarması.' },
+      { id: 'hbo_27', title: 'Argo', platform: 'HBO Max', imdb: 7.7, genre: 'Biyografi/Tarih', meta: '2012 · 120 dk', pitch: '1979 İran rehine krizinde altı Amerikalı diplomatı sahte bir bilim kurgu filmi ekibi gibi kaçırma planı.' },
+      { id: 'hbo_28', title: 'The Town', platform: 'HBO Max', imdb: 7.5, genre: 'Suç/Gizem', meta: '2010 · 125 dk', pitch: 'Boston’ın Charlestown bölgesinde banka soygunları yapan bir ekibin liderinin rehin aldığı kadına aşık olması.' },
+      { id: 'hbo_29', title: 'Children of Men', platform: 'HBO Max', imdb: 7.9, genre: 'Bilim Kurgu', meta: '2006 · 109 dk', pitch: 'İnsanlığın kısırlık nedeniyle yok oluşa sürüklendiği 2027 yılında mucizevi biçimde hamile kalan bir kadın.' },
+      { id: 'hbo_30', title: 'Gravity', platform: 'HBO Max', imdb: 7.7, genre: 'Bilim Kurgu', meta: '2013 · 91 dk', pitch: 'Uzay mekiği enkazla parçalanan iki astronotun sessiz boşlukta dünyaya tutunma çabası.' },
+      { id: 'hbo_31', title: 'Her', platform: 'HBO Max', imdb: 8.0, genre: 'Bilim Kurgu', meta: '2013 · 126 dk', pitch: 'Yalnız bir yazarın gelişmiş bir yapay zeka işletim sistemiyle kurduğu derin duygusal bağ.' },
+      { id: 'hbo_32', title: 'The Father', platform: 'HBO Max', imdb: 8.2, genre: 'Dram/Psikoloji', meta: '2020 · 97 dk', pitch: 'Demans hastalığını dışarıdan değil, doğrudan hastanın kendi dağılan zihninin içinden yaşatan başyapıt.' },
+      { id: 'hbo_33', title: 'Another Round (Druk)', platform: 'HBO Max', imdb: 7.7, genre: 'Dram/Psikoloji', meta: '2020 · 117 dk', pitch: 'Dört lise öğretmeninin kandaki alkol oranını sabit tutmanın hayatı iyileştireceği teorisini test etmesi.' },
+      { id: 'hbo_34', title: 'The Hunt (Jagten)', platform: 'HBO Max', imdb: 8.3, genre: 'Dram/Psikoloji', meta: '2012 · 115 dk', pitch: 'Küçük bir Danimarka kasabasında masum bir öğretmenin tek bir yalanla toplu linçe maruz kalması.' },
+      { id: 'hbo_35', title: 'Incendies', platform: 'HBO Max', imdb: 8.3, genre: 'Dram/Psikoloji', meta: '2010 · 131 dk', pitch: 'Annelerinin vasiyeti üzerine Orta Doğu’ya giden ikizlerin aile geçmişlerindeki sarsıcı gerçeğe ulaşması.' },
+      { id: 'hbo_36', title: 'Enemy', platform: 'HBO Max', imdb: 6.9, genre: 'Gerilim', meta: '2013 · 91 dk', pitch: 'İzlediği bir filmde kendisine tıpatıp benzeyen bir oyuncu gören tarih profesörünün tekinsiz takıntısı.' },
+      { id: 'hbo_37', title: 'Nightmare Alley', platform: 'HBO Max', imdb: 7.0, genre: 'Suç/Gizem', meta: '2021 · 150 dk', pitch: '1940’larda insanları manipüle etme yeteneğiyle zenginleri dolandıran bir medyumun kendi tuzağına düşmesi.' },
+      { id: 'hbo_38', title: 'King Richard', platform: 'HBO Max', imdb: 7.5, genre: 'Biyografi/Tarih', meta: '2021 · 144 dk', pitch: 'Venus ve Serena Williams’ı daha doğmadan yazdığı 78 sayfalık planla zirveye taşıyan baba Richard Williams.' },
+      { id: 'hbo_39', title: 'Elvis', platform: 'HBO Max', imdb: 7.3, genre: 'Biyografi/Tarih', meta: '2022 · 159 dk', pitch: 'Elvis Presley’nin şöhret basamaklarını tırmanışı ve menajeri Albay Tom Parker ile karmaşık ilişkisi.' },
+      { id: 'hbo_40', title: 'Furiosa: A Mad Max Saga', platform: 'HBO Max', imdb: 7.5, genre: 'Bilim Kurgu', meta: '2024 · 148 dk', pitch: 'Yeşil Diyar’dan koparılan genç Furiosa’nın savaş lordu Dementus’tan intikam alma ve eve dönüş yolculuğu.' },
+      { id: 'hbo_41', title: 'Civil War', platform: 'HBO Max', imdb: 7.0, genre: 'Gerilim', meta: '2024 · 109 dk', pitch: 'İç savaşın parçaladığı yakın gelecek Amerikasında Washington’a ulaşmaya çalışan savaş foto muhabirleri.' },
+      { id: 'hbo_42', title: 'The Holdovers', platform: 'HBO Max', imdb: 7.9, genre: 'Dram/Psikoloji', meta: '2023 · 133 dk', pitch: '1970 Noel tatilinde yatılı okulda mahsur kalan huysuz bir tarih öğretmeni, bir öğrenci ve okul aşçısı.' },
+      { id: 'hbo_43', title: 'Past Lives', platform: 'HBO Max', imdb: 7.8, genre: 'Dram/Psikoloji', meta: '2023 · 106 dk', pitch: 'Çocukluk aşkı olan iki Güney Korelinin 24 yıl sonra New York’ta kader ve seçimler üzerine buluşması.' },
+      { id: 'hbo_44', title: 'Aftersun', platform: 'HBO Max', imdb: 7.6, genre: 'Dram/Psikoloji', meta: '2022 · 102 dk', pitch: 'Bir kadının 20 yıl önce babasıyla Türkiye’de geçirdiği yaz tatilini eski kamera kayıtlarıyla yeniden anlamlandırması.' },
+      { id: 'hbo_45', title: 'The Worst Person in the World', platform: 'HBO Max', imdb: 7.7, genre: 'Dram/Psikoloji', meta: '2021 · 128 dk', pitch: 'Oslo’da kariyer ve ilişkiler arasında kendi kimliğini arayan Julie’nin dört yıllık yaşam kesiti.' },
+      { id: 'hbo_46', title: 'A Quiet Place', platform: 'HBO Max', imdb: 7.5, genre: 'Gerilim', meta: '2018 · 90 dk', pitch: 'En ufak sese duyarlı yaratıkların istila ettiği dünyada işaret diliyle hayatta kalmaya çalışan bir aile.' },
+      { id: 'hbo_47', title: 'Ford v Ferrari', platform: 'HBO Max', imdb: 8.1, genre: 'Biyografi/Tarih', meta: '2019 · 152 dk', pitch: '1966 Le Mans yarışında yenilmez Ferrari’yi devirmek için devrimci bir yarış arabası inşa eden ekip.' },
+      { id: 'hbo_48', title: 'The Menu', platform: 'HBO Max', imdb: 7.2, genre: 'Gerilim', meta: '2022 · 107 dk', pitch: 'Özel bir adadaki seçkin restorana davet edilen konukların şefin ölümcül konseptiyle karşılaşması.' },
+      { id: 'hbo_49', title: 'Tár', platform: 'HBO Max', imdb: 7.4, genre: 'Dram/Psikoloji', meta: '2022 · 158 dk', pitch: 'Kariyerinin zirvesindeki dünyaca ünlü orkestra şefi Lydia Tár’ın güç, ego ve geçmiş kararlarıyla çöküşü.' },
+      { id: 'hbo_50', title: 'Judas and the Black Messiah', platform: 'HBO Max', imdb: 7.4, genre: 'Biyografi/Tarih', meta: '2021 · 126 dk', pitch: '1960’lar Chicagosunda Kara Panter lideri Fred Hampton’ın hareketine sızan FBI muhbirinin ihaneti.' },
+      { id: 'hbo_51', title: 'The Godfather', platform: 'HBO Max', imdb: 9.2, genre: 'Suç/Gizem', meta: '1972 · 175 dk', pitch: 'Corleone suç ailesinin liderliğinin savaştan dönen isteksiz oğul Michael’a devredilme süreci.' },
+      { id: 'hbo_52', title: 'The Godfather Part II', platform: 'HBO Max', imdb: 9.0, genre: 'Suç/Gizem', meta: '1974 · 202 dk', pitch: 'Genç Vito Corleone’nin yükselişi ile imparatorluğu korurken ruhunu kaybeden Michael’ın paralel hikayesi.' },
+      { id: 'hbo_53', title: '12 Angry Men', platform: 'HBO Max', imdb: 9.0, genre: 'Dram/Psikoloji', meta: '1957 · 96 dk', pitch: 'Tek bir odada toplanan 12 jüri üyesinin bir gencin ölüm cezası kararını önyargılardan arındırma tartışması.' },
+      { id: 'hbo_54', title: 'Schindler’s List', platform: 'HBO Max', imdb: 9.0, genre: 'Biyografi/Tarih', meta: '1993 · 195 dk', pitch: 'Alman sanayici Oskar Schindler’in II. Dünya Savaşı sırasında binin üzerinde Yahudi’yi fabrikasında kurtarması.' },
+      { id: 'hbo_55', title: 'Pulp Fiction', platform: 'HBO Max', imdb: 8.9, genre: 'Suç/Gizem', meta: '1994 · 154 dk', pitch: 'Los Angeles yeraltı dünyasında iki tetikçi, bir boksör ve gangster eşinin kesişen hikayeleri.' },
+      { id: 'hbo_56', title: 'The Lord of the Rings: The Fellowship of the Ring', platform: 'HBO Max', imdb: 8.9, genre: 'Bilim Kurgu', meta: '2001 · 178 dk', pitch: 'Karanlık Lord Sauron’un Tek Yüzüğü’nü yok etmek için Shire’dan yola çıkan dokuz yoldaş.' },
+      { id: 'hbo_57', title: 'The Lord of the Rings: The Two Towers', platform: 'HBO Max', imdb: 8.8, genre: 'Bilim Kurgu', meta: '2002 · 179 dk', pitch: 'Dağılan yüzük kardeşliğinin Miğfer Dibi savunması ve Mordor yolundaki sınavları.' },
+      { id: 'hbo_58', title: 'The Lord of the Rings: The Return of the King', platform: 'HBO Max', imdb: 9.0, genre: 'Bilim Kurgu', meta: '2003 · 201 dk', pitch: 'Orta Dünya’nın kaderini belirleyen son savaş ve Frodo’nun Hüküm Dağı’na son adımları.' },
+      { id: 'hbo_59', title: 'Forrest Gump', platform: 'HBO Max', imdb: 8.8, genre: 'Dram/Psikoloji', meta: '1994 · 142 dk', pitch: 'Saf kalpli Forrest Gump’ın farkında olmadan 20. yüzyıl Amerikan tarihinin dönüm noktalarına tanıklığı.' },
+      { id: 'hbo_60', title: 'Fight Club', platform: 'HBO Max', imdb: 8.8, genre: 'Dram/Psikoloji', meta: '1999 · 139 dk', pitch: 'Uykusuzluk çeken bir ofis çalışanı ile sabun satıcısı Tyler Durden’ın kurduğu yeraltı dövüş kulübü.' },
+      { id: 'hbo_61', title: 'The Matrix', platform: 'HBO Max', imdb: 8.7, genre: 'Bilim Kurgu', meta: '1999 · 136 dk', pitch: 'Yaşadığı dünyanın makineler tarafından yaratılmış bir simülasyon olduğunu keşfeden hacker Neo.' },
+      { id: 'hbo_62', title: 'One Flew Over the Cuckoo’s Nest', platform: 'HBO Max', imdb: 8.7, genre: 'Dram/Psikoloji', meta: '1975 · 133 dk', pitch: 'Hapis cezasından kaçmak için akıl hastanesine yatan adamın baskıcı başhemşireye karşı isyanı.' },
+      { id: 'hbo_63', title: 'The Silence of the Lambs', platform: 'HBO Max', imdb: 8.6, genre: 'Gerilim', meta: '1991 · 118 dk', pitch: 'Genç FBI stajyeri Clarice Starling’in bir seri katili yakalamak için yamyam psikiyatr Hannibal Lecter’a danışması.' },
+      { id: 'hbo_64', title: 'Saving Private Ryan', platform: 'HBO Max', imdb: 8.6, genre: 'Biyografi/Tarih', meta: '1998 · 169 dk', pitch: 'Normandiya Çıkarması sonrası üç kardeşi ölen son askeri cepheden sağ çıkarmakla görevli mangaya odaklanan film.' },
+      { id: 'hbo_65', title: 'The Green Mile', platform: 'HBO Max', imdb: 8.6, genre: 'Dram/Psikoloji', meta: '1999 · 189 dk', pitch: '1935’te idam mahkumları koğuşunda doğaüstü iyileştirme gücüne sahip dev mahkumla tanışan gardiyan.' },
+      { id: 'hbo_66', title: 'Life Is Beautiful', platform: 'HBO Max', imdb: 8.6, genre: 'Dram/Psikoloji', meta: '1997 · 116 dk', pitch: 'Toplama kampının dehşetini küçük oğlundan gizlemek için her şeyi bir oyuna çeviren babanın sevgisi.' },
+      { id: 'hbo_67', title: 'Terminator 2: Judgment Day', platform: 'HBO Max', imdb: 8.6, genre: 'Bilim Kurgu', meta: '1991 · 137 dk', pitch: 'İnsanlığın gelecekteki lideri John Connor’ı sıvı metal suikastçıdan korumak için gönderilen siborg.' },
+      { id: 'hbo_68', title: 'Back to the Future', platform: 'HBO Max', imdb: 8.5, genre: 'Bilim Kurgu', meta: '1985 · 116 dk', pitch: 'DeLorean zaman makinesiyle yanlışlıkla 1955 yılına giden Marty McFly’ın kendi varoluşunu kurtarma çabası.' },
+      { id: 'hbo_69', title: 'The Pianist', platform: 'HBO Max', imdb: 8.5, genre: 'Biyografi/Tarih', meta: '2002 · 150 dk', pitch: 'Polonyalı Yahudi piyanist Władysław Szpilman’ın yıkılan Varşova gettosunda hayatta kalma mücadelesi.' },
+      { id: 'hbo_70', title: 'Gladiator', platform: 'HBO Max', imdb: 8.5, genre: 'Biyografi/Tarih', meta: '2000 · 155 dk', pitch: 'İhanete uğrayıp ailesi katledilen Romalı general Maximus’un Kolezyum arenasında imparatordan intikamı.' },
+      { id: 'hbo_71', title: 'The Usual Suspects', platform: 'HBO Max', imdb: 8.5, genre: 'Suç/Gizem', meta: '1995 · 106 dk', pitch: 'Bir gemi patlamasından sağ kurtulan tek tanığın efsanevi suç lordu Keyser Söze’yi anlatan ifadesi.' },
+      { id: 'hbo_72', title: 'Léon: The Professional', platform: 'HBO Max', imdb: 8.5, genre: 'Suç/Gizem', meta: '1994 · 110 dk', pitch: 'New York’ta yalnız yaşayan profesyonel bir tetikçinin ailesi öldürülen 12 yaşındaki kızı koruması.' },
+      { id: 'hbo_73', title: 'American History X', platform: 'HBO Max', imdb: 8.5, genre: 'Dram/Psikoloji', meta: '1998 · 119 dk', pitch: 'Hapishanede düşünceleri değişen eski bir neo-Nazi’nin küçük kardeşini aynı karanlıktan kurtarma çabası.' },
+      { id: 'hbo_74', title: 'Casablanca', platform: 'HBO Max', imdb: 8.5, genre: 'Dram/Psikoloji', meta: '1942 · 102 dk', pitch: 'II. Dünya Savaşı’nda Kazablanka’da gece kulübü işleten alaycı Amerikalının eski aşkıyla karşılaşması.' },
+      { id: 'hbo_75', title: 'Cinema Paradiso', platform: 'HBO Max', imdb: 8.5, genre: 'Dram/Psikoloji', meta: '1988 · 155 dk', pitch: 'Ünlü bir yönetmenin çocukluğunda Sicilya kasabasındaki sinema makinistiyle kurduğu dostluğu hatırlaması.' },
+      { id: 'hbo_76', title: 'Rear Window', platform: 'HBO Max', imdb: 8.5, genre: 'Gerilim', meta: '1954 · 112 dk', pitch: 'Ayağı kırıldığı için tekerlekli sandalyeye mahkum kalan fotoğrafçının karşı komşusunun cinayet işlediğinden şüphelenmesi.' },
+      { id: 'hbo_77', title: 'Psycho', platform: 'HBO Max', imdb: 8.5, genre: 'Gerilim', meta: '1960 · 109 dk', pitch: 'Para çalıp kaçan sekreterin ıssız Bates Motel’de konaklamasıyla başlayan sinema tarihinin dönüm noktası.' },
+      { id: 'hbo_78', title: 'Alien', platform: 'HBO Max', imdb: 8.5, genre: 'Bilim Kurgu', meta: '1979 · 117 dk', pitch: 'Derin uzayda gizemli bir sinyali araştıran ticari uzay gemisi mürettebatının ölümcül organizmayla savaşı.' },
+      { id: 'hbo_79', title: 'Aliens', platform: 'HBO Max', imdb: 8.4, genre: 'Bilim Kurgu', meta: '1986 · 137 dk', pitch: '57 yıl sonra kurtarılan Ripley’nin iletişim kesilen koloni gezegenine sömürge deniz piyadeleriyle dönüşü.' },
+      { id: 'hbo_80', title: 'Apocalypse Now', platform: 'HBO Max', imdb: 8.4, genre: 'Biyografi/Tarih', meta: '1979 · 147 dk', pitch: 'Vietnam Savaşı sırasında Kamboçya ormanlarında tanrılaşan Albay Kurtz’u infaz etmekle görevli yüzbaşı.' },
+      { id: 'hbo_81', title: 'The Shining', platform: 'HBO Max', imdb: 8.4, genre: 'Gerilim', meta: '1980 · 146 dk', pitch: 'Kışın kapalı kalan ıssız Overlook Oteli’nde bakıcılık yapan yazarın ailesi için ölümcül bir tehdide dönüşmesi.' },
+      { id: 'hbo_82', title: 'Dr. Strangelove', platform: 'HBO Max', imdb: 8.3, genre: 'Biyografi/Tarih', meta: '1964 · 95 dk', pitch: 'Çılgın bir generalin Sovyetler’e nükleer saldırı emri vermesiyle savaş odasında yaşanan kara mizah.' },
+      { id: 'hbo_83', title: '2001: A Space Odyssey', platform: 'HBO Max', imdb: 8.3, genre: 'Bilim Kurgu', meta: '1968 · 149 dk', pitch: 'Gizemli siyah monolitlerin izinde Jüpiter’e giden gemide yapay zeka HAL 9000 ile insanlığın karşılaşması.' },
+      { id: 'hbo_84', title: 'A Clockwork Orange', platform: 'HBO Max', imdb: 8.3, genre: 'Bilim Kurgu', meta: '1971 · 136 dk', pitch: 'Distopik İngiltere’de şiddet bağımlısı bir çete liderinin devletin deneysel şartlandırma programına alınması.' },
+      { id: 'hbo_85', title: 'Full Metal Jacket', platform: 'HBO Max', imdb: 8.3, genre: 'Biyografi/Tarih', meta: '1987 · 116 dk', pitch: 'Acımasız deniz piyadesi eğitim kampından Vietnam’daki Tet Saldırısı’na uzanan insanlıktan çıkma süreci.' },
+      { id: 'hbo_86', title: 'Barry Lyndon', platform: 'HBO Max', imdb: 8.1, genre: 'Biyografi/Tarih', meta: '1975 · 185 dk', pitch: '18. yüzyıl Avrupa’sında yoksul bir İrlandalı gencin hile ve evlilikle aristokrasiye tırmanıp çöküşü.' },
+      { id: 'hbo_87', title: 'Eyes Wide Shut', platform: 'HBO Max', imdb: 7.5, genre: 'Gerilim', meta: '1999 · 159 dk', pitch: 'Eşinin itirafıyla sarsılan New Yorklu doktorun tek gecede gizli bir maskeli topluluğun içine sızması.' },
+      { id: 'hbo_88', title: 'Paths of Glory', platform: 'HBO Max', imdb: 8.4, genre: 'Biyografi/Tarih', meta: '1957 · 88 dk', pitch: 'I. Dünya Savaşı’nda imkansız bir saldırıda başarısız olan askerleri kurşuna dizdirmek isteyen generaller.' },
+      { id: 'hbo_89', title: 'Inglourious Basterds', platform: 'HBO Max', imdb: 8.4, genre: 'Biyografi/Tarih', meta: '2009 · 153 dk', pitch: 'Nazi işgali altındaki Fransa’da bir sinema sahibinin ve Yahudi askerlerden oluşan birliğin suikast planı.' },
+      { id: 'hbo_90', title: 'Django Unchained', platform: 'HBO Max', imdb: 8.5, genre: 'Dram/Psikoloji', meta: '2012 · 165 dk', pitch: 'Alman bir ödül avcısının yardımıyla özgürlüğüne kavuşan köle Django’nun eşini kurtarma yolculuğu.' },
+      { id: 'hbo_91', title: 'Reservoir Dogs', platform: 'HBO Max', imdb: 8.3, genre: 'Suç/Gizem', meta: '1992 · 99 dk', pitch: 'Pusuya düşürülen elmas soygunu sonrası depoda toplanan suçluların içlerindeki muhbiri arama gerilimi.' },
+      { id: 'hbo_92', title: 'Once Upon a Time in Hollywood', platform: 'HBO Max', imdb: 7.6, genre: 'Dram/Psikoloji', meta: '2019 · 161 dk', pitch: '1969 Los Angeles’ında gözden düşen bir televizyon yıldızı ile dublörünün değişen Hollywood’daki günleri.' },
+      { id: 'hbo_93', title: 'The Hateful Eight', platform: 'HBO Max', imdb: 7.8, genre: 'Suç/Gizem', meta: '2015 · 168 dk', pitch: 'Tipi yüzünden bir dağ kulübesine sığınan sekiz yabancı ve ödül avcısının kanlı paranoyası.' },
+      { id: 'hbo_94', title: 'Jackie Brown', platform: 'HBO Max', imdb: 7.5, genre: 'Suç/Gizem', meta: '1997 · 154 dk', pitch: 'Silah kaçakçısının parasını taşırken yakalanan hostesin hem polisi hem patronunu alt etme planı.' },
+      { id: 'hbo_95', title: 'Kill Bill: Vol. 1', platform: 'HBO Max', imdb: 8.2, genre: 'Gerilim', meta: '2003 · 111 dk', pitch: 'Düğününde kurşunlanıp dört yıl komada kalan suikastçının eski ekibini tek tek avlaması.' },
+      { id: 'hbo_96', title: 'Kill Bill: Vol. 2', platform: 'HBO Max', imdb: 8.0, genre: 'Gerilim', meta: '2004 · 137 dk', pitch: 'Gelin’in intikam listesindeki son isim olan eski ustası ve sevgilisi Bill’le hesaplaşması.' },
+      { id: 'hbo_97', title: 'Taxi Driver', platform: 'HBO Max', imdb: 8.2, genre: 'Dram/Psikoloji', meta: '1976 · 114 dk', pitch: 'Uykusuzluk çeken Vietnam gazisi Travis Bickle’ın gece vardiyasında New York’un çürümesine tanıklığı.' },
+      { id: 'hbo_98', title: 'Raging Bull', platform: 'HBO Max', imdb: 8.1, genre: 'Biyografi/Tarih', meta: '1980 · 129 dk', pitch: 'Orta sıklet boks şampiyonu Jake LaMotta’nın ringdeki öfkesinin özel hayatını paramparça etmesi.' },
+      { id: 'hbo_99', title: 'Casino', platform: 'HBO Max', imdb: 8.2, genre: 'Suç/Gizem', meta: '1995 · 178 dk', pitch: '1970’ler Las Vegas’ında mafya adına kumarhane yöneten kumarbazın açgözlülük ve ihanetle çöküşü.' },
+      { id: 'hbo_100', title: 'The Wolf of Wall Street', platform: 'HBO Max', imdb: 8.2, genre: 'Biyografi/Tarih', meta: '2013 · 180 dk', pitch: 'Borsacı Jordan Belfort’un Wall Street’teki aşırılık, dolandırıcılık ve hızlı düşüş hikayesi.' },
+      { id: 'hbo_101', title: 'Shutter Island', platform: 'HBO Max', imdb: 8.2, genre: 'Suç/Gizem', meta: '2010 · 138 dk', pitch: '1954’te akıl hastası suçluların tutulduğu adadan kaybolan hastayı araştıran federal polisin kabusu.' },
+      { id: 'hbo_102', title: 'Killers of the Flower Moon', platform: 'HBO Max', imdb: 7.6, genre: 'Biyografi/Tarih', meta: '2023 · 206 dk', pitch: '1920’ler Oklahoma’sında petrol zengini Osage yerlilerinin servetleri için sistematik olarak öldürülmesi.' },
+      { id: 'hbo_103', title: 'Silence', platform: 'HBO Max', imdb: 7.2, genre: 'Biyografi/Tarih', meta: '2016 · 161 dk', pitch: '17. yüzyıl Japonya’sında kayıp akıl hocalarını arayan iki Cizvit rahibin inanç ve sessizlik sınavı.' },
+      { id: 'hbo_104', title: 'The King of Comedy', platform: 'HBO Max', imdb: 7.8, genre: 'Dram/Psikoloji', meta: '1982 · 109 dk', pitch: 'Şöhret takıntılı başarısız bir komedyenin idolü olan talk-show sunucusunu kaçırması.' },
+      { id: 'hbo_105', title: 'After Hours', platform: 'HBO Max', imdb: 7.6, genre: 'Gerilim', meta: '1985 · 97 dk', pitch: 'Gece yarısı SoHo’ya giden sıradan bir yazılımcının eve dönemeyip absürt bir kabusa hapsolması.' },
+      { id: 'hbo_106', title: 'Heat', platform: 'HBO Max', imdb: 8.3, genre: 'Suç/Gizem', meta: '1995 · 170 dk', pitch: 'Los Angeles’ın en profesyonel soygun ekibi lideri ile peşindeki takıntılı dedektifin düellosu.' },
+      { id: 'hbo_107', title: 'Collateral', platform: 'HBO Max', imdb: 7.5, genre: 'Gerilim', meta: '2004 · 120 dk', pitch: 'Los Angeles’ta bir taksicinin gece boyu beş hedefi infaz etmek için kendisini rehin alan tetikçiyi taşıması.' },
+      { id: 'hbo_108', title: 'The Insider', platform: 'HBO Max', imdb: 7.8, genre: 'Biyografi/Tarih', meta: '1999 · 157 dk', pitch: 'Büyük tütün şirketlerinin bağımlılık sırlarını ifşa eden bilim insanı ile 60 Minutes yapımcısının savaşı.' },
+      { id: 'hbo_109', title: 'The Last of the Mohicans', platform: 'HBO Max', imdb: 7.6, genre: 'Biyografi/Tarih', meta: '1992 · 112 dk', pitch: '1757 Fransız-Kızılderili Savaşı ortasında İngiliz bir albayın kızlarını koruyan sınır savaşçısı.' },
+      { id: 'hbo_110', title: 'Thief', platform: 'HBO Max', imdb: 7.4, genre: 'Suç/Gizem', meta: '1981 · 123 dk', pitch: 'Son bir büyük vurgun yapıp düzenli bir hayat kurmak isteyen usta kasa hırsızının mafyayla çatışması.' },
+      { id: 'hbo_111', title: 'Blade Runner', platform: 'HBO Max', imdb: 8.1, genre: 'Bilim Kurgu', meta: '1982 · 117 dk', pitch: '2019 Los Angeles’ında dünyaya sızan dört yapay insanı emekliye ayırmakla görevli dedektif.' },
+      { id: 'hbo_112', title: 'The Martian', platform: 'HBO Max', imdb: 8.0, genre: 'Bilim Kurgu', meta: '2015 · 144 dk', pitch: 'Fırtına sonrası Mars’ta ölü sanılıp terk edilen botanikçinin bilim ve mizahla hayatta kalma savaşı.' },
+      { id: 'hbo_113', title: 'Thelma & Louise', platform: 'HBO Max', imdb: 7.6, genre: 'Dram/Psikoloji', meta: '1991 · 130 dk', pitch: 'Hafta sonu tatili kanlı bir olaya dönüşünce özgürlük için Meksika sınırına doğru kaçan iki kadın.' },
+      { id: 'hbo_114', title: 'Kingdom of Heaven (Director Cut)', platform: 'HBO Max', imdb: 7.3, genre: 'Biyografi/Tarih', meta: '2005 · 194 dk', pitch: 'Haçlı Seferleri sırasında Kudüs’te barışı korumaya çalışan genç Fransız demircinin destanı.' },
+      { id: 'hbo_115', title: 'American Gangster', platform: 'HBO Max', imdb: 7.8, genre: 'Suç/Gizem', meta: '2007 · 157 dk', pitch: '1970’ler Harlem’inde eroin imparatorluğu kuran Frank Lucas ile dürüst dedektif Richie Roberts’ın savaşı.' },
+      { id: 'hbo_116', title: 'Black Hawk Down', platform: 'HBO Max', imdb: 7.7, genre: 'Biyografi/Tarih', meta: '2001 · 144 dk', pitch: '1993 Mogadişu baskınında helikopterleri düşürülen ABD askerlerinin 15 saatlik kuşatma savaşı.' },
+      { id: 'hbo_117', title: 'The Last Duel', platform: 'HBO Max', imdb: 7.4, genre: 'Biyografi/Tarih', meta: '2021 · 152 dk', pitch: '14. yüzyıl Fransa’sında tecavüz suçlamasının ardından yargı düellosuna çıkan iki eski dost.' },
+      { id: 'hbo_118', title: 'L.A. Confidential', platform: 'HBO Max', imdb: 8.2, genre: 'Suç/Gizem', meta: '1997 · 138 dk', pitch: '1950’ler Los Angeles’ında polis yolsuzluğu ve Hollywood skandallarını çözen üç farklı karakterli polis.' },
+      { id: 'hbo_119', title: 'Mystic River', platform: 'HBO Max', imdb: 7.9, genre: 'Suç/Gizem', meta: '2003 · 138 dk', pitch: 'Çocukluk travmasıyla ayrılan üç arkadaşın yıllar sonra işlenen bir cinayetle yeniden yüzleşmesi.' },
+      { id: 'hbo_120', title: 'Million Dollar Baby', platform: 'HBO Max', imdb: 8.1, genre: 'Dram/Psikoloji', meta: '2004 · 132 dk', pitch: 'Yaşlı bir boks antrenörünün kararlı bir kadın boksörü zirveye taşırken yaşadığı trajik dönüm noktası.' },
+      { id: 'hbo_121', title: 'Unforgiven', platform: 'HBO Max', imdb: 8.2, genre: 'Dram/Psikoloji', meta: '1992 · 130 dk', pitch: 'Şiddeti bırakan yaşlı bir silahşorun çocuklarına bakabilmek için son bir ödül avına çıkması.' },
+      { id: 'hbo_122', title: 'Gran Torino', platform: 'HBO Max', imdb: 8.1, genre: 'Dram/Psikoloji', meta: '2008 · 116 dk', pitch: 'Önyargılı Kore Savaşı gazisinin arabasını çalmaya çalışan göçmen genci çetelerden koruması.' },
+      { id: 'hbo_123', title: 'Letters from Iwo Jima', platform: 'HBO Max', imdb: 7.8, genre: 'Biyografi/Tarih', meta: '2006 · 141 dk', pitch: 'Iwo Jima Muharebesi’ni adayı savunan Japon askerlerinin gözünden anlatan savaş dramı.' },
+      { id: 'hbo_124', title: 'Changeling', platform: 'HBO Max', imdb: 7.8, genre: 'Suç/Gizem', meta: '2008 · 141 dk', pitch: '1928 Los Angeles’ında kaybolan oğlunun yerine polisin getirdiği başka bir çocuğu reddeden anne.' },
+      { id: 'hbo_125', title: 'Richard Jewell', platform: 'HBO Max', imdb: 7.5, genre: 'Biyografi/Tarih', meta: '2019 · 131 dk', pitch: '1996 Atlanta Olimpiyatları’nda bomba bulup hayat kurtaran güvenlik görevlisinin FBI ve medyayla linç edilmesi.' },
+      { id: 'hbo_126', title: 'Sully', platform: 'HBO Max', imdb: 7.4, genre: 'Biyografi/Tarih', meta: '2016 · 96 dk', pitch: 'Yolcu uçağını Hudson Nehri’ne indiren kaptan pilotun kahramanlık sonrası soruşturma sınavı.' },
+      { id: 'hbo_127', title: 'Juror #2', platform: 'HBO Max', imdb: 7.0, genre: 'Suç/Gizem', meta: '2024 · 114 dk', pitch: 'Bir cinayet davasında jüri üyesi olan adamın sanığın yargılandığı kazaya kendisinin sebep olduğunu fark etmesi.' },
+      { id: 'hbo_128', title: 'Chinatown', platform: 'HBO Max', imdb: 8.1, genre: 'Suç/Gizem', meta: '1974 · 130 dk', pitch: '1937 Los Angeles’ında basit bir aldatma vakasını araştıran özel dedektifin su ve toprak mafyasına ulaşması.' },
+      { id: 'hbo_129', title: 'The Pianist (Polanski)', platform: 'HBO Max', imdb: 8.5, genre: 'Biyografi/Tarih', meta: '2002 · 150 dk', pitch: 'İşgal altındaki Varşova’da hayatta kalmak için harabelerde saklanan ünlü piyanistin gerçek anıları.' },
+      { id: 'hbo_130', title: 'Rosemary’s Baby', platform: 'HBO Max', imdb: 8.0, genre: 'Gerilim', meta: '1968 · 137 dk', pitch: 'Manhattan’da tarihi bir apartmana taşınan hamile kadının komşularının bebeği üzerinde karanlık planları olduğundan şüphelenmesi.' },
+      { id: 'hbo_131', title: 'The Ghost Writer', platform: 'HBO Max', imdb: 7.2, genre: 'Gerilim', meta: '2010 · 128 dk', pitch: 'Eski İngiltere Başbakanı’nın anılarını tamamlamak için tutulan hayalet yazarın ölümcül sırrı çözmesi.' },
+      { id: 'hbo_132', title: 'Network', platform: 'HBO Max', imdb: 8.1, genre: 'Dram/Psikoloji', meta: '1976 · 121 dk', pitch: 'Reytingleri düştüğü için kovulan haber spikerinin canlı yayında patlamasıyla televizyonun çılgınlığa dönüşü.' },
+      { id: 'hbo_133', title: 'Dog Day Afternoon', platform: 'HBO Max', imdb: 8.0, genre: 'Suç/Gizem', meta: '1975 · 125 dk', pitch: 'Brooklyn’de basit bir banka soygununun medya sirki ve rehine krizine dönüşen gerçek hikayesi.' },
+      { id: 'hbo_134', title: 'Serpico', platform: 'HBO Max', imdb: 7.7, genre: 'Biyografi/Tarih', meta: '1973 · 130 dk', pitch: 'New York polis teşkilatındaki rüşvet çarkına katılmayı reddeden dürüst polisin yalnız savaşı.' },
+      { id: 'hbo_135', title: 'Before the Devil Knows You’re Dead', platform: 'HBO Max', imdb: 7.3, genre: 'Suç/Gizem', meta: '2007 · 117 dk', pitch: 'Para sıkıntısındaki iki kardeşin kendi anne babalarının kuyumcusunu soyma planının trajediye dönüşmesi.' },
+      { id: 'hbo_136', title: 'The Verdict', platform: 'HBO Max', imdb: 7.7, genre: 'Dram/Psikoloji', meta: '1982 · 129 dk', pitch: 'Alkolik ve kariyeri bitmiş bir avukatın tıbbi ihmal davasında uzlaşmayı reddedip mahkemeye gitmesi.' },
+      { id: 'hbo_137', title: 'All the President’s Men', platform: 'HBO Max', imdb: 7.9, genre: 'Biyografi/Tarih', meta: '1976 · 138 dk', pitch: 'Washington Post muhabirleri Woodward ve Bernstein’ın Watergate skandalını ortaya çıkarma süreci.' },
+      { id: 'hbo_138', title: 'A Star Is Born', platform: 'HBO Max', imdb: 7.6, genre: 'Dram/Psikoloji', meta: '2018 · 136 dk', pitch: 'Alkolizmle boğuşan ünlü müzisyenin keşfettiği genç şarkıcının yükselişiyle kendi düşüşü.' },
+      { id: 'hbo_139', title: 'The Batman: Gotham Night', platform: 'HBO Max', imdb: 7.8, genre: 'Suç/Gizem', meta: '2022 · 176 dk', pitch: 'Yağmurlu Gotham sokaklarında dedektiflik yetenekleriyle seri katilin bulmacalarını çözen Kara Şövalye.' },
+      { id: 'hbo_140', title: 'V for Vendetta', platform: 'HBO Max', imdb: 8.1, genre: 'Bilim Kurgu', meta: '2005 · 132 dk', pitch: 'Totaliter geleceğin İngiltere’sinde Guy Fawkes maskeli gizemli devrimcinin halkı uyandırma mücadelesi.' },
+      { id: 'hbo_141', title: 'Watchmen', platform: 'HBO Max', imdb: 7.6, genre: 'Bilim Kurgu', meta: '2009 · 162 dk', pitch: 'Alternatif 1985 soğuk savaş dünyasında eski bir süper kahramanın cinayetiyle açığa çıkan komplo.' },
+      { id: 'hbo_142', title: '300', platform: 'HBO Max', imdb: 7.6, genre: 'Biyografi/Tarih', meta: '2006 · 117 dk', pitch: 'Sparta Kralı Leonidas ve 300 askerinin Thermopylae geçidinde devasa Pers ordusuna direnişi.' },
+      { id: 'hbo_143', title: 'Edge of Tomorrow', platform: 'HBO Max', imdb: 7.9, genre: 'Bilim Kurgu', meta: '2014 · 113 dk', pitch: 'Uzaylı istilasında her öldüğünde aynı savaş gününün başına dönen subayın giderek ustalaşması.' },
+      { id: 'hbo_144', title: 'District 9', platform: 'HBO Max', imdb: 7.9, genre: 'Bilim Kurgu', meta: '2009 · 112 dk', pitch: 'Johannesburg üzerinde mahsur kalan uzaylıların gettosunda biyolojik dönüşüm geçiren hükümet görevlisi.' },
+      { id: 'hbo_145', title: 'A.I. Artificial Intelligence', platform: 'HBO Max', imdb: 7.2, genre: 'Bilim Kurgu', meta: '2001 · 146 dk', pitch: 'Sevmeye programlanmış ilk çocuk robotun gerçek bir insan olup annesinin sevgisini kazanma arayışı.' },
+      { id: 'hbo_146', title: 'Minority Report', platform: 'HBO Max', imdb: 7.6, genre: 'Bilim Kurgu', meta: '2002 · 145 dk', pitch: '2054’te cinayetleri işlenmeden önce önleyen birimin şefinin gelecekte cinayet işleyeceği kehaneti.' },
+      { id: 'hbo_147', title: 'Catch Me If You Can', platform: 'HBO Max', imdb: 8.1, genre: 'Biyografi/Tarih', meta: '2002 · 141 dk', pitch: '19 yaşından önce pilot, doktor ve savcı kılığına girip milyonlarca dolarlık çek sahteciliği yapan genç.' },
+      { id: 'hbo_148', title: 'Munich', platform: 'HBO Max', imdb: 7.5, genre: 'Biyografi/Tarih', meta: '2005 · 164 dk', pitch: '1972 Münih Olimpiyatları saldırısının sorumlularını avlamakla görevli gizli ekibin vicdani yıpranması.' },
+      { id: 'hbo_149', title: 'Bridge of Spies', platform: 'HBO Max', imdb: 7.6, genre: 'Biyografi/Tarih', meta: '2015 · 142 dk', pitch: 'Soğuk Savaş ortasında Sovyet casusu ile düşürülen ABD pilotunu Berlin’de takas eden sigorta avukatı.' },
+      { id: 'hbo_150', title: 'The Fabelmans', platform: 'HBO Max', imdb: 7.5, genre: 'Dram/Psikoloji', meta: '2022 · 151 dk', pitch: 'Steven Spielberg’in kendi çocukluğundan esinlenen, sinema tutkusu ve aile sırlarıyla büyüyen gencin hikayesi.' },
+      { id: 'hbo_151', title: 'Lincoln', platform: 'HBO Max', imdb: 7.3, genre: 'Biyografi/Tarih', meta: '2012 · 150 dk', pitch: 'Abraham Lincoln’ün İç Savaş’ı bitirirken köleliği kaldıran 13. Anayasa Değişikliği’ni meclisten geçirme savaşı.' },
+      { id: 'hbo_152', title: 'Amadeus', platform: 'HBO Max', imdb: 8.4, genre: 'Biyografi/Tarih', meta: '1984 · 160 dk', pitch: 'Saray bestecisi Salieri’nin kaba ama ilahi yetenekli Wolfgang Amadeus Mozart’a duyduğu kıskançlık.' },
+      { id: 'hbo_153', title: 'One Hour Photo', platform: 'HBO Max', imdb: 6.8, genre: 'Gerilim', meta: '2002 · 96 dk', pitch: 'Yıllardır fotoğraflarını bastığı ailenin hayatına saplantılı biçimde dahil olan yalnız fotoğrafçının gerilimi.' },
+      { id: 'hbo_154', title: 'Insomnia', platform: 'HBO Max', imdb: 7.2, genre: 'Suç/Gizem', meta: '2002 · 118 dk', pitch: 'Güneşin hiç batmadığı Alaska kasabasında cinayet araştırırken ortağıyla ilgili sırrı gizleyen dedektif.' },
+      { id: 'hbo_155', title: 'Following', platform: 'HBO Max', imdb: 7.4, genre: 'Suç/Gizem', meta: '1998 · 69 dk', pitch: 'Christopher Nolan’ın ilk filminde ilham aramak için sokakta yabancıları takip eden genç yazarın tuzağa düşmesi.' },
+      { id: 'hbo_156', title: 'Batman Begins', platform: 'HBO Max', imdb: 8.2, genre: 'Suç/Gizem', meta: '2005 · 140 dk', pitch: 'Bruce Wayne’in korkularıyla yüzleşip Gölgeler Birliği eğitiminden geçerek Gotham’ın koruyucusuna dönüşmesi.' },
+      { id: 'hbo_157', title: 'The Dark Knight Rises', platform: 'HBO Max', imdb: 8.4, genre: 'Suç/Gizem', meta: '2012 · 164 dk', pitch: 'Sekiz yıl sonra acımasız terörist Bane Gotham’ı kuşattığında kırılan Batman’in çukurdan yükselişi.' },
+      { id: 'hbo_158', title: 'Man of Steel', platform: 'HBO Max', imdb: 7.1, genre: 'Bilim Kurgu', meta: '2013 · 143 dk', pitch: 'Dünya’da kimliğini gizleyen Clark Kent’in Kriptonlu General Zod’un istilasına karşı Superman olarak ortaya çıkışı.' },
+      { id: 'hbo_159', title: 'Zack Snyder’s Justice League', platform: 'HBO Max', imdb: 7.9, genre: 'Bilim Kurgu', meta: '2021 · 242 dk', pitch: 'Batman ve Wonder Woman’ın Dünya’yı Darkseid’ın ordusundan korumak için metahuman ekibi toplaması.' },
+      { id: 'hbo_160', title: 'The Suicide Squad', platform: 'HBO Max', imdb: 7.2, genre: 'Bilim Kurgu', meta: '2021 · 132 dk', pitch: 'James Gunn yönetiminde en tehlikeli süper kötülerin gizli bir ada laboratuvarını yok etme görevi.' },
+      { id: 'hbo_161', title: 'The Iron Giant', platform: 'HBO Max', imdb: 8.1, genre: 'Bilim Kurgu', meta: '1999 · 86 dk', pitch: '1957’de Maine ormanlarına düşen dev uzaylı robotla dost olan 9 yaşındaki çocuğun soğuk savaş hikayesi.' },
+      { id: 'hbo_162', title: 'Corpse Bride', platform: 'HBO Max', imdb: 7.4, genre: 'Dram/Psikoloji', meta: '2005 · 77 dk', pitch: 'Ormanda düğün yemini provası yaparken yanlışlıkla ölü bir gelinle evlenen utangaç damat.' },
+      { id: 'hbo_163', title: 'Big Fish', platform: 'HBO Max', imdb: 8.0, genre: 'Dram/Psikoloji', meta: '2003 · 125 dk', pitch: 'Ölüm döşeğindeki babasının masalsı hayat hikayelerinin ardındaki gerçeği anlamaya çalışan oğul.' },
+      { id: 'hbo_164', title: 'Edward Scissorhands', platform: 'HBO Max', imdb: 7.9, genre: 'Dram/Psikoloji', meta: '1990 · 105 dk', pitch: 'Yaratıcısı ölünce elleri makas olarak yarım kalan nazik gencin banliyö kasabasına inmesi.' },
+      { id: 'hbo_165', title: 'Ed Wood', platform: 'HBO Max', imdb: 7.8, genre: 'Biyografi/Tarih', meta: '1994 · 127 dk', pitch: 'Tarihin en kötü yönetmeni sayılan Ed Wood’un bitmek bilmeyen tutkusu ve Bela Lugosi ile dostluğu.' },
+      { id: 'hbo_166', title: 'Sleepy Hollow', platform: 'HBO Max', imdb: 7.3, genre: 'Suç/Gizem', meta: '1999 · 105 dk', pitch: '1799’da bilimsel yöntemlere inanan polis Ichabod Crane’in Başsız Süvari cinayetlerini araştırması.' },
+      { id: 'hbo_167', title: 'Sweeney Todd', platform: 'HBO Max', imdb: 7.3, genre: 'Gerilim', meta: '2007 · 116 dk', pitch: 'Haksız yere sürgün edilen berberin Londra’ya dönüp Bayan Lovett ile kurduğu kanlı intikam ortaklığı.' },
+      { id: 'hbo_168', title: 'Gone Baby Gone', platform: 'HBO Max', imdb: 7.6, genre: 'Suç/Gizem', meta: '2007 · 114 dk', pitch: 'Boston’da kaçırılan 4 yaşındaki bir kızı arayan iki özel dedektifin vicdanı parçalayan keşfi.' },
+      { id: 'hbo_169', title: 'A Quiet Place Part II', platform: 'HBO Max', imdb: 7.2, genre: 'Gerilim', meta: '2020 · 97 dk', pitch: 'Evlerini terk eden Abbott ailesinin dış dünyada sese duyarlı yaratıklar kadar tehlikeli insanlarla karşılaşması.' },
+      { id: 'hbo_170', title: '10 Cloverfield Lane', platform: 'HBO Max', imdb: 7.2, genre: 'Gerilim', meta: '2016 · 103 dk', pitch: 'Kaza sonrası yeraltı sığınağında uyanan kadının dışarının zehirli olduğunu söyleyen adamdan şüphelenmesi.' },
+      { id: 'hbo_171', title: 'Super 8', platform: 'HBO Max', imdb: 7.0, genre: 'Bilim Kurgu', meta: '2011 · 112 dk', pitch: '1979’da zombi filmi çeken bir grup çocuğun tren kazasına ve kasabadaki gizli yaratığa tanık olması.' },
+      { id: 'hbo_172', title: 'Arrival (HBO)', platform: 'HBO Max', imdb: 7.9, genre: 'Bilim Kurgu', meta: '2016 · 116 dk', pitch: 'On iki uzay gemisi dünyaya indiğinde dillerini çözmek için çağrılan dilbilimcinin zamanı aşan keşfi.' },
+      { id: 'hbo_173', title: 'Annihilation (HBO)', platform: 'HBO Max', imdb: 6.8, genre: 'Bilim Kurgu', meta: '2018 · 115 dk', pitch: 'Işıltı adı verilen gizemli bölgeden tek sağ dönen askerin eşi olan biyoloğun keşif ekibine katılması.' },
+      { id: 'hbo_174', title: 'Ex Machina (HBO)', platform: 'HBO Max', imdb: 7.7, genre: 'Bilim Kurgu', meta: '2014 · 108 dk', pitch: 'Teknoloji dehasının dağ evinde yapay zeka Ava’nın gerçek bilince sahip olup olmadığını test eden yazılımcı.' },
+      { id: 'hbo_175', title: 'Civil War (A24)', platform: 'HBO Max', imdb: 7.0, genre: 'Gerilim', meta: '2024 · 109 dk', pitch: 'Bölünmüş Amerika’da son röportaj için Beyaz Saray’a ilerleyen gazetecilerin ateş hattındaki yolculuğu.' },
+      { id: 'hbo_176', title: 'Everything Everywhere All at Once', platform: 'HBO Max', imdb: 7.8, genre: 'Bilim Kurgu', meta: '2022 · 139 dk', pitch: 'Vergi denetimi sırasında paralel evrenlerdeki tüm versiyonlarıyla bağ kuran çamaşırhane sahibi.' },
+      { id: 'hbo_177', title: 'The Whale', platform: 'HBO Max', imdb: 7.6, genre: 'Dram/Psikoloji', meta: '2022 · 117 dk', pitch: 'Ağır obeziteyle evine kapanan İngilizce öğretmeninin kızıyla son kez bağ kurma çabası.' },
+      { id: 'hbo_178', title: 'Uncut Gems (A24)', platform: 'HBO Max', imdb: 7.4, genre: 'Gerilim', meta: '2019 · 135 dk', pitch: 'Borç alacaklılarından kaçarken hayatının en büyük bahsini oynayan mücevhercinin nefessiz temposu.' },
+      { id: 'hbo_179', title: 'Lady Bird', platform: 'HBO Max', imdb: 7.4, genre: 'Dram/Psikoloji', meta: '2017 · 94 dk', pitch: '2002 Sacramento’sunda lise son sınıf öğrencisi Christine ile iradeli annesinin fırtınalı ilişkisi.' },
+      { id: 'hbo_180', title: 'Little Women', platform: 'HBO Max', imdb: 7.8, genre: 'Dram/Psikoloji', meta: '2019 · 135 dk', pitch: 'İç Savaş sonrası Amerika’da kendi yollarını çizmeye çalışan dört March kız kardeşinin hikayesi.' },
+      { id: 'hbo_181', title: 'Barbie', platform: 'HBO Max', imdb: 6.8, genre: 'Dram/Psikoloji', meta: '2023 · 114 dk', pitch: 'Kusursuz Barbieland’de varoluşsal kriz yaşayan Barbie’nin gerçek dünyaya yaptığı yolculuk.' },
+      { id: 'hbo_182', title: 'Frances Ha', platform: 'HBO Max', imdb: 7.4, genre: 'Dram/Psikoloji', meta: '2012 · 86 dk', pitch: 'New York’ta dansçı olmaya çalışırken evsiz ve parasız kalan 27 yaşındaki Frances’in enerjisi.' },
+      { id: 'hbo_183', title: 'Marriage Story (Baumbach)', platform: 'HBO Max', imdb: 7.9, genre: 'Dram/Psikoloji', meta: '2019 · 137 dk', pitch: 'Sevgileri bitmediği halde avukatların elinde savaşa dönüşen bir boşanmanın anatomisi.' },
+      { id: 'hbo_184', title: 'The Squid and the Whale', platform: 'HBO Max', imdb: 7.3, genre: 'Dram/Psikoloji', meta: '2005 · 81 dk', pitch: '1986 Brooklyn’inde entelektüel anne babalarının boşanmasıyla taraf seçmek zorunda kalan iki kardeş.' },
+      { id: 'hbo_185', title: 'Before Sunrise', platform: 'HBO Max', imdb: 8.1, genre: 'Dram/Psikoloji', meta: '1995 · 101 dk', pitch: 'Trende tanışan iki gencin Viyana sokaklarında sabaha kadar yürüyerek hayatı ve aşkı konuşması.' },
+      { id: 'hbo_186', title: 'Before Sunset', platform: 'HBO Max', imdb: 8.1, genre: 'Dram/Psikoloji', meta: '2004 · 80 dk', pitch: 'Dokuz yıl sonra Paris’te yeniden karşılaşan Jesse ve Celine’in uçağa kadar geçen gerçek zamanlı 80 dakikası.' },
+      { id: 'hbo_187', title: 'Before Midnight', platform: 'HBO Max', imdb: 7.9, genre: 'Dram/Psikoloji', meta: '2013 · 109 dk', pitch: 'Yunanistan tatilinin son gününde uzun süreli ilişkinin gerçekleriyle yüzleşen Jesse ve Celine.' },
+      { id: 'hbo_188', title: 'Boyhood', platform: 'HBO Max', imdb: 7.9, genre: 'Dram/Psikoloji', meta: '2014 · 165 dk', pitch: 'Aynı oyuncularla 12 yıl boyunca çekilen, Mason’ın 6 yaşından üniversiteye uzanan gerçek büyüme hikayesi.' },
+      { id: 'hbo_189', title: 'Dazed and Confused', platform: 'HBO Max', imdb: 7.6, genre: 'Dram/Psikoloji', meta: '1993 · 102 dk', pitch: '1976 Teksas’ında okulun son gününde farklı sınıflardan gençlerin bir geceye sığan özgürlüğü.' },
+      { id: 'hbo_190', title: 'A Scanner Darkly', platform: 'HBO Max', imdb: 7.0, genre: 'Bilim Kurgu', meta: '2006 · 100 dk', pitch: 'Yakın gelecekte gizli kimlikle kendisini takip etmeye başlayan uyuşturucu dedektifinin bölünen zihni.' },
+      { id: 'hbo_191', title: 'The Truman Show', platform: 'HBO Max', imdb: 8.2, genre: 'Bilim Kurgu', meta: '1998 · 103 dk', pitch: 'Doğduğundan beri tüm hayatının dev bir stüdyoda canlı yayınlandığını fark eden Truman’ın kaçışı.' },
+      { id: 'hbo_192', title: 'Eternal Sunshine of the Spotless Mind', platform: 'HBO Max', imdb: 8.3, genre: 'Bilim Kurgu', meta: '2004 · 108 dk', pitch: 'Ayrıldığı sevgilisini hafızasından sildiren adamın işlem sırasında anılarını korumaya çalışması.' },
+      { id: 'hbo_193', title: 'Being John Malkovich', platform: 'HBO Max', imdb: 7.7, genre: 'Bilim Kurgu', meta: '1999 · 113 dk', pitch: 'Ofisindeki küçük bir kapıdan aktör John Malkovich’in zihnine 15 dakikalığına girilebildiğini keşfeden kuklacı.' },
+      { id: 'hbo_194', title: 'Adaptation', platform: 'HBO Max', imdb: 7.7, genre: 'Dram/Psikoloji', meta: '2002 · 115 dk', pitch: 'Bir orkide kitabını senaryolaştırmaya çalışırken tıkanan senaristin ikiz kardeşiyle kaosa sürüklenmesi.' },
+      { id: 'hbo_195', title: 'Synecdoche, New York', platform: 'HBO Max', imdb: 7.5, genre: 'Dram/Psikoloji', meta: '2008 · 124 dk', pitch: 'Devasa bir depoda kendi hayatının birebir kopyası olan bir şehir inşa eden tiyatro yönetmeni.' },
+      { id: 'hbo_196', title: 'Anomalisa', platform: 'HBO Max', imdb: 7.2, genre: 'Dram/Psikoloji', meta: '2015 · 90 dk', pitch: 'Herkesi aynı ses ve yüzle algılayan yalnız bir yazarın otelde farklı sese sahip bir kadınla tanışması.' },
+      { id: 'hbo_197', title: 'Lost in Translation', platform: 'HBO Max', imdb: 7.7, genre: 'Dram/Psikoloji', meta: '2003 · 102 dk', pitch: 'Tokyo’da uykusuzluk çeken yaşlı bir aktör ile yalnız genç bir kadının gece yarısı kurduğu sessiz bağ.' },
+      { id: 'hbo_198', title: 'The Virgin Suicides', platform: 'HBO Max', imdb: 7.2, genre: 'Dram/Psikoloji', meta: '1999 · 97 dk', pitch: '1970’ler banliyösünde aşırı korumacı ailelerinin evinde hapsedilen beş kız kardeşin gizemi.' },
+      { id: 'hbo_199', title: 'Priscilla', platform: 'HBO Max', imdb: 6.5, genre: 'Biyografi/Tarih', meta: '2023 · 113 dk', pitch: 'Priscilla Beaulieu’nun Graceland’deki altın kafeste Elvis Presley ile yaşadığı yalnız yıllar.' },
+      { id: 'hbo_200', title: 'Phantom Thread', platform: 'HBO Max', imdb: 7.4, genre: 'Dram/Psikoloji', meta: '2017 · 130 dk', pitch: '1950’ler Londra’sında takıntılı moda tasarımcısı Reynolds Woodcock’un düzenini bozan genç ilham perisi.' },
+      { id: 'hbo_201', title: 'The Master', platform: 'HBO Max', imdb: 7.1, genre: 'Dram/Psikoloji', meta: '2012 · 138 dk', pitch: 'II. Dünya Savaşı sonrası travmalı bir denizcinin karizmatik bir tarikat liderinin müridine dönüşmesi.' },
+      { id: 'hbo_202', title: 'Boogie Nights', platform: 'HBO Max', imdb: 7.9, genre: 'Dram/Psikoloji', meta: '1997 · 155 dk', pitch: '1970’ler sonunda California’da yetişkin film endüstrisinin yükselişi ve 80’lerdeki çöküşü.' },
+      { id: 'hbo_203', title: 'Magnolia', platform: 'HBO Max', imdb: 8.0, genre: 'Dram/Psikoloji', meta: '1999 · 188 dk', pitch: 'San Fernando Vadisi’nde tek bir yağmurlu günde tesadüf ve affetme arayışıyla kesişen dokuz hayat.' },
+      { id: 'hbo_204', title: 'Punch-Drunk Love', platform: 'HBO Max', imdb: 7.3, genre: 'Dram/Psikoloji', meta: '2002 · 95 dk', pitch: 'Öfke nöbetleri geçiren yalnız bir adamın aşık olduktan sonra şantajcılara kafa tutması.' },
+      { id: 'hbo_205', title: 'Licorice Pizza', platform: 'HBO Max', imdb: 7.1, genre: 'Dram/Psikoloji', meta: '2021 · 133 dk', pitch: '1973 San Fernando Vadisi’nde girişimci bir genç ile 25 yaşındaki Alana’nın büyüme ve ilk aşk hikayesi.' },
+      { id: 'hbo_206', title: 'Inherent Vice', platform: 'HBO Max', imdb: 6.6, genre: 'Suç/Gizem', meta: '2014 · 148 dk', pitch: '1970 Los Angeles’ında eski sevgilisinin kaybolan milyarder partnerini arayan hippi özel dedektif.' },
+      { id: 'hbo_207', title: 'Nocturnal Animals', platform: 'HBO Max', imdb: 7.5, genre: 'Gerilim', meta: '2016 · 116 dk', pitch: 'Sanat galerisi sahibi kadının eski kocasının kendisine ithaf ettiği şiddet dolu roman taslağını okuması.' },
+      { id: 'hbo_208', title: 'A Single Man', platform: 'HBO Max', imdb: 7.5, genre: 'Dram/Psikoloji', meta: '2009 · 99 dk', pitch: '1962 Los Angeles’ında partnerini kazada kaybeden İngiliz profesörün hayatındaki son günü planlaması.' },
+      { id: 'hbo_209', title: 'Whiplash (HBO)', platform: 'HBO Max', imdb: 8.5, genre: 'Dram/Psikoloji', meta: '2014 · 106 dk', pitch: 'Konservatuvarın en acımasız şefinin gözüne girmek için elleri kanayana dek davul çalan gencin savaşı.' },
+      { id: 'hbo_210', title: 'La La Land', platform: 'HBO Max', imdb: 8.0, genre: 'Dram/Psikoloji', meta: '2016 · 128 dk', pitch: 'Los Angeles’ta hayallerinin peşinden koşan caz piyanisti ile oyuncunun aşk ve kariyer seçimi.' },
+      { id: 'hbo_211', title: 'First Man', platform: 'HBO Max', imdb: 7.3, genre: 'Biyografi/Tarih', meta: '2018 · 141 dk', pitch: 'Neil Armstrong’un Ay’a ayak basmadan önceki yıllarda yaşadığı kişisel kayıplar ve sessiz kararlılığı.' },
+      { id: 'hbo_212', title: 'Babylon', platform: 'HBO Max', imdb: 7.1, genre: 'Dram/Psikoloji', meta: '2022 · 189 dk', pitch: '1920’lerde Hollywood’un sessiz sinemadan sesli filmlere geçişindeki çılgın yükseliş ve yıkımlar.' },
+      { id: 'hbo_213', title: 'The Wolf of Snow Hollow', platform: 'HBO Max', imdb: 6.2, genre: 'Suç/Gizem', meta: '2020 · 83 dk', pitch: 'Küçük bir kayak kasabasında dolunay geceleri işlenen vahşi cinayetleri çözmeye çalışan polis.' },
+      { id: 'hbo_214', title: 'Thunder Road', platform: 'HBO Max', imdb: 7.1, genre: 'Dram/Psikoloji', meta: '2018 · 92 dk', pitch: 'Annesinin cenazesinde dağılan Teksaslı bir polisin velayet davası ve yasla başa çıkma çabası.' },
+      { id: 'hbo_215', title: 'The Kid Detective', platform: 'HBO Max', imdb: 7.1, genre: 'Suç/Gizem', meta: '2020 · 100 dk', pitch: 'Çocukken kasabanın kahramanı olan ama 32 yaşında hala kayıp kedi arayan dedektifin ilk gerçek cinayet vakası.' },
+      { id: 'hbo_216', title: 'Under the Silver Lake', platform: 'HBO Max', imdb: 6.5, genre: 'Suç/Gizem', meta: '2018 · 139 dk', pitch: 'Komşusu aniden kaybolan işsiz bir gencin Los Angeles pop kültüründe gizli şifreler araması.' },
+      { id: 'hbo_217', title: 'It Follows (HBO)', platform: 'HBO Max', imdb: 6.8, genre: 'Gerilim', meta: '2014 · 100 dk', pitch: 'Sadece senin görebildiğin ve durmadan sana doğru yürüyen bir varlıktan kurtulma mücadelesi.' },
+      { id: 'hbo_218', title: 'The Guest', platform: 'HBO Max', imdb: 6.7, genre: 'Gerilim', meta: '2014 · 100 dk', pitch: 'Savaşta ölen oğullarının arkadaşı olduğunu söyleyerek eve gelen kibar askerin ölümcül sırrı.' },
+      { id: 'hbo_219', title: 'You’re Next', platform: 'HBO Max', imdb: 6.6, genre: 'Gerilim', meta: '2011 · 94 dk', pitch: 'Aile buluşmasında maskeli katillerin saldırısına uğrayan evde hayatta kalma eğitimi almış genç kadın.' },
+      { id: 'hbo_220', title: 'The Night House', platform: 'HBO Max', imdb: 6.4, genre: 'Gerilim', meta: '2020 · 107 dk', pitch: 'Kocasının intiharından sonra göl kenarındaki evlerinde onun gizli hayatına dair izler bulan dul kadın.' },
+      { id: 'hbo_221', title: 'Barbarian', platform: 'HBO Max', imdb: 7.0, genre: 'Gerilim', meta: '2022 · 102 dk', pitch: 'Detroit’te kiraladığı evin zaten başkasına da kiralandığını fark eden kadının bodrumda bulduğu dehşet.' },
+      { id: 'hbo_222', title: 'Talk to Me', platform: 'HBO Max', imdb: 7.1, genre: 'Gerilim', meta: '2022 · 95 dk', pitch: 'Mumyalanmış bir el aracılığıyla ruh çağırma oyununu fazla ileri götüren gençlerin kabusu.' },
+      { id: 'hbo_223', title: 'Longlegs', platform: 'HBO Max', imdb: 6.6, genre: 'Gerilim', meta: '2024 · 101 dk', pitch: '1990’lar Oregon’unda aileleri katleden okült seri katilin şifrelerini çözen genç FBI ajanı.' },
+      { id: 'hbo_224', title: 'Late Night with the Devil', platform: 'HBO Max', imdb: 7.0, genre: 'Gerilim', meta: '2023 · 93 dk', pitch: '1977 Cadılar Bayramı gecesi reyting uğruna canlı yayına şeytan çıkaran bir kızı konuk alan sunucu.' },
+      { id: 'hbo_225', title: 'Oddity', platform: 'HBO Max', imdb: 6.7, genre: 'Gerilim', meta: '2024 · 98 dk', pitch: 'İkiz kardeşinin cinayetini çözmek için tahta bir mankenle katilin evine giden kör medyum.' },
+      { id: 'hbo_226', title: 'A Dark Song', platform: 'HBO Max', imdb: 6.2, genre: 'Gerilim', meta: '2016 · 100 dk', pitch: 'Ölen oğlunu son bir kez görmek için ıssız bir evde aylar süren okült ritüele katılan anne.' },
+      { id: 'hbo_227', title: 'The Killing of a Sacred Deer', platform: 'HBO Max', imdb: 7.0, genre: 'Gerilim', meta: '2017 · 121 dk', pitch: 'Başarılı bir cerrahın hayatına aldığı gizemli gencin ailesine imkansız bir kurban seçimi dayatması.' },
+      { id: 'hbo_228', title: 'The Lobster', platform: 'HBO Max', imdb: 7.1, genre: 'Bilim Kurgu', meta: '2015 · 119 dk', pitch: '45 gün içinde eş bulamayan bekarların seçtikleri bir hayvana dönüştürüldüğü distopik otel.' },
+      { id: 'hbo_229', title: 'The Favourite', platform: 'HBO Max', imdb: 7.5, genre: 'Biyografi/Tarih', meta: '2018 · 119 dk', pitch: '18. yüzyıl İngiltere sarayında Kraliçe Anne’in gözdesi olmak için savaşan iki kuzenin iktidar oyunu.' },
+      { id: 'hbo_230', title: 'Poor Things', platform: 'HBO Max', imdb: 7.8, genre: 'Bilim Kurgu', meta: '2023 · 141 dk', pitch: 'Eksantrik bir bilim insanı tarafından hayata döndürülen Bella Baxter’ın önyargısız dünyayı keşfi.' },
+      { id: 'hbo_231', title: 'Dogtooth', platform: 'HBO Max', imdb: 7.2, genre: 'Dram/Psikoloji', meta: '2009 · 97 dk', pitch: 'Üç yetişkin çocuklarını dış dünyadan tamamen izole edip kendi kurallarını öğreten anne babanın evi.' },
+      { id: 'hbo_232', title: 'Triangle of Sadness', platform: 'HBO Max', imdb: 7.3, genre: 'Dram/Psikoloji', meta: '2022 · 147 dk', pitch: 'Milyarderlerin bulunduğu lüks yat batıp ıssız bir adaya düştüklerinde hiyerarşinin tersine dönmesi.' },
+      { id: 'hbo_233', title: 'Force Majeure', platform: 'HBO Max', imdb: 7.2, genre: 'Dram/Psikoloji', meta: '2014 · 120 dk', pitch: 'Alplerde çığ düştüğü an ailesini bırakıp telefonunu alarak kaçan babanın evliliğindeki utanç.' },
+      { id: 'hbo_234', title: 'The Square', platform: 'HBO Max', imdb: 7.1, genre: 'Dram/Psikoloji', meta: '2017 · 151 dk', pitch: 'Modern sanat müzesi küratörünün telefonunun çalınmasıyla medeni maskesinin düşmesi.' },
+      { id: 'hbo_235', title: 'Melancholia', platform: 'HBO Max', imdb: 7.1, genre: 'Bilim Kurgu', meta: '2011 · 135 dk', pitch: 'Dev bir gezegen Dünya’ya çarpıp kıyameti getirmeye yaklaşırken iki kız kardeşin farklı tepkileri.' },
+      { id: 'hbo_236', title: 'Dogville', platform: 'HBO Max', imdb: 8.0, genre: 'Dram/Psikoloji', meta: '2003 · 178 dk', pitch: 'Gangsterlerden kaçarken küçük bir kasabaya sığınan kadının kasaba halkının giderek artan sömürüsüne maruz kalması.' },
+      { id: 'hbo_237', title: 'Dancer in the Dark', platform: 'HBO Max', imdb: 7.9, genre: 'Dram/Psikoloji', meta: '2000 · 140 dk', pitch: 'Görme yetisini kaybeden göçmen bir fabrika işçisinin oğlunun göz ameliyatı için biriktirdiği paranın çalınması.' },
+      { id: 'hbo_238', title: 'Breaking the Waves', platform: 'HBO Max', imdb: 7.8, genre: 'Dram/Psikoloji', meta: '1996 · 159 dk', pitch: 'Petrol platformunda felç kalan kocasının iyileşeceğine inanan saf genç kadının kendini feda etmesi.' },
+      { id: 'hbo_239', title: 'The Celebration (Festen)', platform: 'HBO Max', imdb: 8.0, genre: 'Dram/Psikoloji', meta: '1998 · 105 dk', pitch: 'Babasının 60. yaş günü yemeğinde kadeh kaldırıp ailenin en karanlık sırrını açıklayan büyük oğul.' },
+      { id: 'hbo_240', title: 'Riders of Justice', platform: 'HBO Max', imdb: 7.5, genre: 'Suç/Gizem', meta: '2020 · 116 dk', pitch: 'Eşinin öldüğü tren kazasının tesadüf olmadığını istatistikçilerden öğrenen askerin intikam operasyonu.' },
+      { id: 'hbo_241', title: 'Pusher', platform: 'HBO Max', imdb: 7.3, genre: 'Suç/Gizem', meta: '1996 · 110 dk', pitch: 'Kopenhag’da polis baskınında eroini kaybeden satıcının uyuşturucu baronuna borcunu ödemek için 48 saati.' },
+      { id: 'hbo_242', title: 'A Hijacking', platform: 'HBO Max', imdb: 7.1, genre: 'Gerilim', meta: '2012 · 103 dk', pitch: 'Somali korsanları tarafından kaçırılan Danimarka yük gemisi için şirket CEO’sunun yürüttüğü soğukkanlı pazarlık.' },
+      { id: 'hbo_243', title: 'Headhunters', platform: 'HBO Max', imdb: 7.5, genre: 'Gerilim', meta: '2011 · 100 dk', pitch: 'Gizlice sanat eseri çalan başarılı bir insan kaynakları uzmanının yanlış adamın tablosunu çalması.' },
+      { id: 'hbo_244', title: 'The Worst Person in the World (Joachim Trier)', platform: 'HBO Max', imdb: 7.7, genre: 'Dram/Psikoloji', meta: '2021 · 128 dk', pitch: 'Hayatında ne istediğini bilmemenin özgürlüğü ve pişmanlığı arasında salınan Julie’nin 12 bölümlük hikayesi.' },
+      { id: 'hbo_245', title: 'Oslo, August 31st', platform: 'HBO Max', imdb: 7.6, genre: 'Dram/Psikoloji', meta: '2011 · 95 dk', pitch: 'Rehabilitasyon merkezinden iş görüşmesi için bir günlüğüne Oslo’ya dönen adamın geçmişle yüzleşmesi.' },
+      { id: 'hbo_246', title: 'Reprise', platform: 'HBO Max', imdb: 7.3, genre: 'Dram/Psikoloji', meta: '2006 · 105 dk', pitch: 'Aynı anda ilk romanlarını yayımlayan iki yakın arkadaşın başarı ve akıl sağlığıyla sınanması.' },
+      { id: 'hbo_247', title: 'The Innocents', platform: 'HBO Max', imdb: 7.0, genre: 'Gerilim', meta: '2021 · 117 dk', pitch: 'Yaz tatilinde site bahçesinde oynayan dört çocuğun geliştirdikleri doğaüstü güçlerin karanlığa kayması.' },
+      { id: 'hbo_248', title: 'Border (Gräns)', platform: 'HBO Max', imdb: 7.0, genre: 'Suç/Gizem', meta: '2018 · 110 dk', pitch: 'İnsanların suçluluk duygusunu koklayabilen gümrük memurunun kendisine benzeyen bir yabancıyla tanışması.' },
+      { id: 'hbo_249', title: 'Let the Right One In', platform: 'HBO Max', imdb: 7.9, genre: 'Gerilim', meta: '2008 · 114 dk', pitch: 'Zorbalığa uğrayan 12 yaşındaki İsveçli çocuğun yan daireye taşınan gizemli kızla kurduğu karanlık dostluk.' },
+      { id: 'hbo_250', title: 'The Girl with the Dragon Tattoo', platform: 'HBO Max', imdb: 7.8, genre: 'Suç/Gizem', meta: '2011 · 158 dk', pitch: 'David Fincher uyarlamasıyla 40 yıl önce kaybolan bir varisi araştıran gazeteci ve dahi hacker Lisbeth Salander.' }
+    ];
+
+    let state = {
+      movies: [],
+      dismissedIds: [],
+      watchedMovies: []
+    };
+
+    let filterPlatform = 'ALL';
+    let filterGenre = 'ALL';
+    let poolStatusFilter = 'dismissed';
+    let currentMovie = null;
+
+    // DOM Referansları
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabPick = document.getElementById('tabPick');
+    const tabPool = document.getElementById('tabPool');
+    const poolCountTab = document.getElementById('poolCountTab');
+
+    const matchingCountLabel = document.getElementById('matchingCountLabel');
+    const cycleProgressText = document.getElementById('cycleProgressText');
+    const sourceModeTag = document.getElementById('sourceModeTag');
+    const idleState = document.getElementById('idleState');
+    const pickedState = document.getElementById('pickedState');
+    const movieHeroContainer = document.getElementById('movieHeroContainer');
+
+    const pickFirstBtn = document.getElementById('pickFirstBtn');
+    const pickNextBtn = document.getElementById('pickNextBtn');
+    const markWatchedBtn = document.getElementById('markWatchedBtn');
+    const jwVerifyLink = document.getElementById('jwVerifyLink');
+
+    const poolStatsSummary = document.getElementById('poolStatsSummary');
+    const poolListContainer = document.getElementById('poolListContainer');
+
+    const exportJsonBtn = document.getElementById('exportJsonBtn');
+    const importJsonBtn = document.getElementById('importJsonBtn');
+    const importFileInput = document.getElementById('importFileInput');
+    const toastEl = document.getElementById('toast');
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.movies = Array.isArray(parsed.movies) && parsed.movies.length > 0
+            ? parsed.movies
+            : JSON.parse(JSON.stringify(SEED_MOVIES));
+          state.dismissedIds = Array.isArray(parsed.dismissedIds) ? parsed.dismissedIds : [];
+          state.watchedMovies = Array.isArray(parsed.watchedMovies) ? parsed.watchedMovies : [];
+          return;
+        }
+      } catch (e) {}
+      state.movies = JSON.parse(JSON.stringify(SEED_MOVIES));
+      saveState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('Depolama kaydı yapılamadı.');
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str || '';
+      return div.innerHTML;
+    }
+
+    function getNeverSeenEligibleMovies() {
+      const dismissedSet = new Set(state.dismissedIds);
+      return state.movies.filter(m => {
+        if (dismissedSet.has(m.id)) return false;
+        if (Number(m.imdb) < 6.0) return false;
+        if (filterPlatform !== 'ALL' && m.platform !== filterPlatform) return false;
+        if (filterGenre !== 'ALL' && m.genre !== filterGenre) return false;
+        return true;
+      });
+    }
+
+    function pickNeverSeenMovie() {
+      const candidates = getNeverSeenEligibleMovies();
+
+      if (candidates.length === 0) {
+        currentMovie = null;
+        idleState.classList.remove('hidden');
+        pickedState.classList.add('hidden');
+        updateStatsUI();
+        showToast('Bu kategorideki tüm filmler gösterildi. Farklı bir tür veya platform seç.');
+        return;
+      }
+
+      const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+      currentMovie = chosen;
+
+      if (!state.dismissedIds.includes(chosen.id)) {
+        state.dismissedIds.push(chosen.id);
+      }
+
+      saveState();
+      renderPickedMovie(chosen);
+      updateStatsUI();
+    }
+
+    function renderPickedMovie(movie) {
+      idleState.classList.add('hidden');
+      pickedState.classList.remove('hidden');
+
+      const platformClass = movie.platform === 'Netflix' ? 'netflix' : 'hbo';
+      movieHeroContainer.innerHTML = `
+        <div class="badges-row">
+          <span class="platform-badge ${platformClass}">${escapeHtml(movie.platform)}</span>
+          <span class="imdb-badge">★ IMDb ${Number(movie.imdb).toFixed(1)}</span>
+          <span class="genre-badge">${escapeHtml(movie.genre)}</span>
+        </div>
+        <h2 class="movie-title">${escapeHtml(movie.title)}</h2>
+        <div class="movie-sub">${escapeHtml(movie.meta || 'TR Katalog')}</div>
+        <div class="movie-pitch">${escapeHtml(movie.pitch)}</div>
+      `;
+
+      movieHeroContainer.style.animation = 'none';
+      movieHeroContainer.offsetHeight;
+      movieHeroContainer.style.animation = '';
+
+      jwVerifyLink.href = `https://www.justwatch.com/tr/arama?q=${encodeURIComponent(movie.title)}`;
+    }
+
+    function updateStatsUI() {
+      const remaining = getNeverSeenEligibleMovies().length;
+      matchingCountLabel.textContent = `Kalan: ${remaining} görülmemiş film`;
+      cycleProgressText.innerHTML = `Bir daha gelmeyecek (elenen): <strong>${state.dismissedIds.length}</strong> / ${state.movies.length}`;
+      sourceModeTag.textContent = `250 NF + 250 HBO`;
+      poolCountTab.textContent = state.dismissedIds.length;
+    }
+
+    function markCurrentAsWatched() {
+      if (!currentMovie) return;
+      const already = state.watchedMovies.some(w => w.id === currentMovie.id);
+      if (!already) {
+        state.watchedMovies.unshift({
+          ...currentMovie,
+          watchedAt: new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })
+        });
+      }
+      saveState();
+      showToast(`"${currentMovie.title}" izlenenlere kaydedildi.`);
+      pickNeverSeenMovie();
+    }
+
+    function renderHistoryTab() {
+      const dismissedMovies = state.dismissedIds
+        .map(id => state.movies.find(m => m.id === id))
+        .filter(Boolean)
+        .reverse();
+
+      poolStatsSummary.textContent = `${dismissedMovies.length} elendi · ${state.watchedMovies.length} izlendi`;
+
+      const list = poolStatusFilter === 'watched' ? state.watchedMovies : dismissedMovies;
+
+      if (list.length === 0) {
+        poolListContainer.innerHTML = `
+          <div class="idle-box" style="background:var(--surface); border:1px dashed var(--border); border-radius:var(--radius-md);">
+            <p style="margin-bottom:0;">Henüz bu listede kayıt bulunmuyor.</p>
+          </div>
+        `;
+        return;
+      }
+
+      poolListContainer.innerHTML = list
+        .map(m => {
+          const pClass = m.platform === 'Netflix' ? 'netflix' : 'hbo';
+          return `
+            <article class="pool-item">
+              <div class="pool-item-top">
+                <div class="pool-item-title">${escapeHtml(m.title)}</div>
+                <span class="imdb-badge">★ ${Number(m.imdb).toFixed(1)}</span>
+              </div>
+              <div class="pool-item-meta">
+                <span class="platform-badge ${pClass}" style="padding:2px 8px; font-size:0.68rem;">${escapeHtml(m.platform)}</span>
+                <span style="margin-left:6px;">${escapeHtml(m.genre)} · ${escapeHtml(m.meta || '')}</span>
+              </div>
+              <div style="font-size:0.82rem; color:var(--text);">${escapeHtml(m.pitch)}</div>
+            </article>
+          `;
+        })
+        .join('');
+    }
+
+    function switchTab(tabName) {
+      tabBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+      tabPick.classList.toggle('hidden', tabName !== 'pick');
+      tabPool.classList.toggle('hidden', tabName !== 'pool');
+
+      if (tabName === 'pick') updateStatsUI();
+      if (tabName === 'pool') renderHistoryTab();
+    }
+
+    // Olay Dinleyicileri
+    tabBtns.forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+
+    document.querySelectorAll('#platformFilters .pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        filterPlatform = pill.dataset.platform;
+        document.querySelectorAll('#platformFilters .pill').forEach(p => p.classList.toggle('active', p === pill));
+        updateStatsUI();
+      });
+    });
+
+    document.querySelectorAll('#genreFilters .pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        filterGenre = pill.dataset.genre;
+        document.querySelectorAll('#genreFilters .pill').forEach(p => p.classList.toggle('active', p === pill));
+        updateStatsUI();
+      });
+    });
+
+    document.querySelectorAll('#poolStatusFilters .pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        poolStatusFilter = pill.dataset.pstatus;
+        document.querySelectorAll('#poolStatusFilters .pill').forEach(p => p.classList.toggle('active', p === pill));
+        renderHistoryTab();
+      });
+    });
+
+    pickFirstBtn.addEventListener('click', pickNeverSeenMovie);
+    pickNextBtn.addEventListener('click', pickNeverSeenMovie);
+    markWatchedBtn.addEventListener('click', markCurrentAsWatched);
+
+    // JSON Yedekleme
+    exportJsonBtn.addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `film-secici-500-yedek-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('JSON yedeği indirildi.');
+    });
+
+    importJsonBtn.addEventListener('click', () => importFileInput.click());
+    importFileInput.addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!parsed || !Array.isArray(parsed.movies)) throw new Error();
+          state = {
+            movies: parsed.movies,
+            dismissedIds: Array.isArray(parsed.dismissedIds) ? parsed.dismissedIds : [],
+            watchedMovies: Array.isArray(parsed.watchedMovies) ? parsed.watchedMovies : []
+          };
+          saveState();
+          updateStatsUI();
+          renderHistoryTab();
+          showToast('Yedek başarıyla yüklendi.');
+        } catch (err) {
+          showToast('Hata: Geçersiz yedek dosyası.');
+        } finally {
+          importFileInput.value = '';
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    // Başlangıç
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      updateStatsUI();
+    });
+  </script>
+</body>
+</html>
